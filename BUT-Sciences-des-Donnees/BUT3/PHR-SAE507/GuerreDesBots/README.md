@@ -4,7 +4,7 @@ Challenge de la SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement), BUT3 
 
 Encadrant : M. Denis Migdal.
 
-Auteurs : Mell, Oussama, Remède (groupe VCOD). Groupe EMS à compléter.
+Auteur : Mell Florda OBISSA, avec son groupe VCOD.
 
 ## Résumé
 
