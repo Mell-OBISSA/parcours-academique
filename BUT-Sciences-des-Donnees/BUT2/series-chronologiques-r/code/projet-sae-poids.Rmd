@@ -1,0 +1,493 @@
+---
+title: "Projet"
+author: "Mell Florda OBISSA (projet de groupe)"
+date: "2025-11-27"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+## **Projet pour la SAE 3-03: Série chonologique**
+
+
+
+#### - Autour de l’étude de l’évolution du poids- 
+
+#### Objectif :
+Comprendre comment le poids d’une personne évolue pendant un régime, corriger l’effet de l’heure de pesée, calculer combien de graisse elle a vraiment perdue et prédire la suite.
+
+
+
+```{r}
+# Chargement des bibliothèques nécessaires
+library(readxl)
+library(zoo)
+library(ggplot2)
+library(dplyr)
+library(readxl)
+```
+
+```{r}
+# Ce bloc charge les packages nécessaires pour lire les données Excel, manipuler des dates, effectuer du traitement de données, lisser la série temporelle et tracer des graphiques.
+```
+
+#### **1. Importons les données**
+
+```{r}
+#Lecture des deux feuilles du fichier Excel correspondant aux deux phases du régime.
+```
+
+```{r}
+datas_1 <- read_excel("C:/Users/MOUANIA/Desktop/IUT_UCA/2eme_Annee/Serie_Chronologique/Projet/poids.xlsx", sheet = "Poids_phase_1")
+
+```
+```{r}
+datas_2 <- read_excel("C:/Users/MOUANIA/Desktop/IUT_UCA/2eme_Annee/Serie_Chronologique/Projet/poids.xlsx", sheet = "Poids_phase_2")
+```
+
+```{r}
+# Un head pour afficher les 6 premières valeurs de notre données de la Première feuille (Poids_phase_1)
+head(datas_1)
+```
+```{r}
+# Un head pour afficher les 6 premières valeurs de notre données de la Première feuille (Poids_phase_2)
+head(datas_2)
+```
+
+#### - **Transformons ces données du fichier Excel en DataFrame**:
+
+```{r}
+#Convertissons les objets tibble issus de read_excel() en data.frame classique.
+```
+
+
+```{r}
+# Pour la Phase_1
+datas_1 <- as.data.frame(datas_1)
+```
+
+
+```{r}
+# Pour la phase_2
+datas_2 <- as.data.frame(datas_2)
+```
+
+
+#### - **Pre-traitement de la variable jour des deux phases en convertissant cette variable en type date au lieu de chr** : 
+
+```{r}
+# Conversion des dates (initialement des chaînes de caractères) vers le type Date.
+```
+
+```{r}
+# Pour la phase_1
+datas_1$Jour <- as.Date(datas_1$Jour, format = "%d/%m/%y")
+head(datas_1)
+```
+
+```{r}
+# Pour la phase_2
+datas_2$Jour <- as.Date(datas_2$Jour)
+head(datas_2)
+```
+
+```{r}
+## Visualisons les deux datasets
+View(datas_1)
+View(datas_2)
+```
+
+#### - **Pre-traitement de la variable Poids**:
+
+#### **Vérifions s'il y a au moins une valeur manque dans la variables Poids**
+
+```{r}
+# Pour la la phase_1
+any(is.na(datas_1$Poids))
+
+```
+
+Le retour de **TRUE** confirme la présence de valeurs manquantes sur la colonne poids.
+
+```{r}
+# Calculons le nombre de total de valeurs manquantes
+length(which(is.na(datas_1$Poids)== TRUE))
+```
+
+
+
+Nous observons  34 données manquantes dans la colonne poids sur les 114.
+
+#### **choix de la méthode d'imputation** :
+
+Nous avons choisi d’exclure les jours dépourvus de mesures de poids. Bien que les variations intra-journalières soient généralement limitées, il n’est pas rare qu’un individu puisse prendre ou perdre plusieurs kilogrammes d’un jour à l’autre. Dans ce contexte, recourir à des méthodes d’imputation simples, telles que la moyenne ou la médiane, serait inapproprié, car ces techniques risqueraient de générer des valeurs artificielles ne reflétant pas la dynamique réelle du poids.
+
+
+```{r}
+
+datas_1 <- datas_1[-which(is.na(datas_1$Poids)== TRUE),]
+head(datas_1)
+```
+
+```{r}
+# Vérifions s'il y a au moins une  valeurs manquantes dans Poids
+any(is.na(datas_1$Poids)) 
+```
+Le retour de **FALSE** confirme qu'il n'y a pas de présence de valeurs manquantes sur la colonne poids.
+
+```{r}
+# Vérifions si les valeurs de la colonne poids sont numérique:  True = Oui et False = Non
+is.numeric(datas_1$Poids)
+```
+
+
+```{r}
+# Pour la phase_2
+any(is.na(datas_2$Poids))
+```
+
+Un retour de False, indique qu'aucune manque est présente sur la colonne poids dans la phase_2
+il n'y a pas de na donc pas de pretraitement à faire ici.
+
+#### - **Pre-traitement de la variable Heure**:
+
+#### - **Pour les données de la phase_1**:
+
+```{r}
+# Vérifications des types de données, est ce que ce sont des données Numérique : True = Oui et False = Non
+is.numeric(datas_1$Heure) # ce ne sont pas des données numériques
+# Vérification de la présence de des valeurs manquantes dans la colonne heure 
+any(is.na(datas_1$Heure)) # il n'y a pas des na
+```
+
+```{r}
+library(hms)
+datas_1$Heure <- as_hms(strptime(gsub("h", ":", datas_1$Heure), format = "%H:%M"))
+head(datas_1)
+```
+```{r}
+any(is.na(datas_1$Heure))
+```
+
+
+```{r}
+# convertissons les heures en format décimal
+datas_1$Heure <- ifelse(is.na(datas_1$Heure), NA, as.numeric(format(strptime(datas_1$Heure, "%H:%M"), "%H")) +
+                           as.numeric(format(strptime(datas_1$Heure, "%H:%M"), "%M")) / 60)
+head(datas_1)
+```
+-**imputons les heures manquantes**
+
+L’objectif est ici d’estimer la valeur manquante en se basant sur la moyenne des observations temporellement les plus proches. 
+
+Cette approche relève d’une méthode d’interpolation, qui consiste à exploiter l’information locale disponible pour produire une estimation cohérente avec la structure temporelle de la série. 
+
+```{r}
+
+# Installer le package "zoo" si nécessaire
+library(zoo)
+
+# Fonction pour interpoler les NA par la moyenne des voisins
+datas_1$Heure <- zoo::na.approx(datas_1$Heure, na.rm = FALSE)
+head(datas_1)
+```
+
+
+
+#### - **Pour la phase_2**:
+
+```{r}
+# Vérifications des types de données, est ce que ce sont des données Numérique : True = Oui et False = Non
+is.numeric(datas_2$Heure) # ce ne sont pas des données numériques
+# Vérification de la présence de des valeurs manquantes dans la colonne heure 
+any(is.na(datas_2$Heure)) # il n'y a pas des na
+```
+
+
+```{r}
+library(hms)
+datas_2$Heure <- as_hms(strptime(gsub("h", ":", datas_2$Heure), format = "%H:%M"))
+head(datas_2)
+#any(is.na(datas_2$Heure))
+```
+
+```{r}
+# convertissons les heures en format décimal
+datas_2$Heure<- as.numeric(datas_2$Heure) / 3600
+head(datas_2)
+```
+#### 1.3 **Graphique sur des variables de l'étude** :
+
+##### **Pour les données de la phase_1**:
+```{r}
+plot(x=datas_1$Heure, y=datas_1$Poids)
+```
+
+L’heure 0 h doit être convertie en 24 h afin de la replacer en fin de journée.
+
+```{r}
+p <- which(datas_1$Heure == 0)
+```
+
+```{r}
+datas_1$Heure[p] = 24
+```
+
+
+##### **Pour les données de la phase_2**:
+
+```{r}
+plot(x=datas_2$Heure, y=datas_2$Poids)
+```
+
+#### 2. **Lissage par la méthode de regression locale : le poids en fonction de la variable heure**:
+
+##### 2.1 **modélisation des différences de poids sans tenir compte du jour, cela donne la variable de poids**:
+
+```{r}
+res_loess <- loess(Poids~Heure,data=datas_1,span = 0.3)
+```
+
+```{r}
+## ajoutons une colonne des valeurs ajustées dans le data1frame
+datas_1$y <- res_loess$fitted
+```
+
+```{r}
+## representation graphique
+library(ggplot2)
+ggplot(datas_1,aes(x=Heure,y=Poids)) +
+geom_point() +
+geom_line(aes(y=y),col="blue",size=1)
+```
+
+
+#### 3. **Calculons l’évolution du poids pendant la seconde phase indépendamment des variations dans la journée**:
+
+Étant donné que le poids mesuré est de 104,7 kg à 18 h 50, 
+nous récupérons la valeur lissée correspondante à 18 h 50 dans datas_1, ainsi que la valeur lissée à 12 h. 
+L’écart entre ces deux points de la courbe lissée représente la variation intra-journalière. 
+Dès lors, le poids estimé à midi pour cette journée sera obtenu en ajustant la valeur observée à 18 h 50 de cet écart.
+
+```{r}
+valeur_lisse_midi <- predict(res_loess, 12.00)
+valeur_lisse_midi
+```
+
+```{r}
+# on calcule les predictions du poids a midi des jours de la phase_2
+datas_2$poids_lisse <- predict(res_loess, datas_2$Heure)
+```
+
+
+```{r}
+# on calcule lecart entre la valeur lisse a midi et ces poids a midi
+datas_2$ecart <- valeur_lisse_midi - datas_2$poids_lisse
+```
+
+
+```{r}
+datas_2$poids_midi <- datas_2$Poids + datas_2$ecart
+```
+
+
+```{r}
+## representation graphique
+library(ggplot2)
+ggplot(datas_2,aes(x=Jour,y=Poids)) +
+geom_point() +
+geom_line(aes(y=poids_midi),col="blue",size=1)
+```
+
+#### 4. **En déduire l’évolution de la quantité matière grasse (en kilogramme) pendant la seconde phase (Phase_2)**:
+
+L’objectif est d’estimer la masse de matière grasse correspondante en appliquant une règle de proportion. Autrement dit, si 100 % de la masse corporelle équivalent à 104,7 kg, alors 32,8 % de matière grasse correspondent à une masse 
+𝑥
+x que nous pouvons déterminer par une règle de trois.
+
+```{r}
+datas_2$Graisse_kg <- (datas_2$`Graisse_%` *datas_2$Poids)/100
+```
+
+#### 5. **Représentons l’évolution de la quantité de matière grasse et la commentons. De plus, indiquer la quantité de matière grasse perdue au terme du régime**: 
+
+```{r}
+library(ggplot2)
+ggplot(datas_2,aes(x=Jour,y=Graisse_kg)) +
+geom_line()
+```
+
+La masse de tissu adipeux présente une progression marquée entre la fin du mois de mars et le début du mois d’avril, suivie d’une diminution significative après le 5 avril.
+
+
+```{r}
+datas_2$Graisse_kg[1] - datas_2$Graisse_kg[length(datas_2$Jour)]
+```
+
+La quantité totale de matière grasse perdue est de  2.4019 kg, passant de Y 34.3416 kg au début à 31.9397 kg à la fin du régime.
+
+#### 6. **faisons la prévision de matière grasse perdue si le régime avait duré 3 jours de plus*:
+
+Une modélisation s’impose. En l’absence de tendance globale clairement identifiable, l’approche la plus pertinente consiste à segmenter la série et à ajuster deux régressions linéaires distinctes afin de capturer les dynamiques locales du signal.
+
+##### **6.1 pretraitement de la variable jour** :
+```{r}
+datas_2$Jour_num <- as.numeric(as.Date(datas_2$Jour))
+```
+
+
+```{r}
+mode(datas_2$Jour_num)
+```
+
+#####  6.2 **segmentation du jeu de données de la 2e phase (Phase_2)**:
+
+
+
+```{r}
+# le point le plus haut (jour où il a atteint la quantité de matière grace maximum est 2021-04-01)
+
+which(datas_2$Graisse_kg==max(datas_2$Graisse_kg))
+```
+
+
+```{r}
+to = which(datas_2$Graisse_kg==max(datas_2$Graisse_kg))
+```
+
+
+```{r}
+to
+```
+
+
+```{r}
+ech1 <- datas_2[(1:to),]
+```
+
+
+
+```{r}
+ech2 <- datas_2[-(1:to),]
+```
+
+
+```{r}
+head(ech1)
+```
+
+## 6.3 **visualisation des deux echantillons**:
+
+```{r}
+# Pour l'échantillon 1
+library(ggplot2)
+ggplot(ech1,aes(x=Jour,y=Graisse_kg)) +
+geom_point()
+```
+
+```{r}
+# Pour l'échantillon 2
+library(ggplot2)
+ggplot(ech2,aes(x=Jour,y=Graisse_kg)) +
+geom_point()
+```
+
+
+#### 6.4 **Regression lineaire**:
+
+##### 6.4.1 **Echantillon 1**:
+
+```{r}
+res_lm1s <- lm(Graisse_kg~Jour_num, data=ech1)
+```
+
+```{r}
+library(ggplot2)
+ggplot(ech1,aes(x=Jour,y=Graisse_kg)) +
+geom_point()+
+geom_smooth(method = "lm", se = TRUE)
+
+```
+
+##### 6.4.2 **Echantillon 2**:
+
+
+```{r}
+res_lm2s <- lm(Graisse_kg~Jour_num, data=ech2)
+```
+
+
+```{r}
+library(ggplot2)
+ggplot(ech2,aes(x=Jour,y=Graisse_kg)) +
+geom_point()+
+geom_smooth(method = "lm", se = TRUE)
+
+```
+
+
+##### 6.5 Les trois prochains jours 
+
+```{r}
+t1 <- as.numeric(as.Date("2021-04-08"))
+t2 <- as.numeric(as.Date("2021-04-09"))
+t3 <- as.numeric(as.Date("2021-04-10"))
+t1
+```
+
+
+```{r}
+datas_3 <- data.frame(c(t1,t2,t3))
+```
+
+```{r}
+colnames(datas_3) <- "Jour_num"
+```
+
+
+
+```{r}
+datas_3
+```
+```{r}
+# Voir les variables utilisées dans mon modèle 
+formula(res_lm2s)
+```
+
+
+```{r}
+graisse_predict <- predict.lm(res_lm2s, newdata = datas_3)
+graisse_predict
+```
+Le modèle res_lm2s constitue un choix pertinent pour les prévisions, car il capture la dynamique la plus récente des données et offre ainsi une meilleure représentativité pour des projections à court terme.
+
+##### 6.6 **Visualisation de la quantité de matières grasse predictes**:
+
+
+```{r}
+datas_3$Jour_num <- c(as.Date("2021-04-08"), as.Date("2021-04-09"), as.Date("2021-04-10"))
+datas_3$Graisse_kg <- graisse_predict
+```
+
+```{r}
+# Voir mes variables 
+datas_3
+```
+
+```{r}
+library(ggplot2)
+ggplot(ech2,aes(x=Jour_num,y=Graisse_kg)) +
+geom_point()+
+geom_smooth(method = "lm", se = TRUE)+
+geom_point(data = datas_3, aes(x = Jour_num, y = Graisse_kg), color = "red")
+
+
+```
+
+```{r}
+datas_2$Graisse_kg[1] - datas_3$Graisse_kg[length(datas_3$Graisse_kg)]
+```
+
+**Conclusion** : 
+
+Les projections indiquent que la poursuite du régime aurait conduit à une perte estimée de 4,218 kg, contre seulement 2,402 kg en cas d’interruption, mettant en évidence un impact significatif de la continuité du programme.

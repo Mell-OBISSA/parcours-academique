@@ -1,0 +1,507 @@
+---
+title: "DS_OBISSA_Mell"
+author: "Mell OBISSA"
+date: "2025-12-01"
+output:
+  html_document: default
+  pdf_document: default
+---
+
+
+
+############################################################
+# TP NOTE SAE 3-03– Description et prévision de données temporelles – OBISSA Mell
+############################################################
+
+
+
+############################################################
+# EXERCICE 1 – Données Game of Thrones (6 points)
+############################################################
+
+
+```{r}
+# On charge les packages utilisés dans les TUTO :
+# - ggplot2 : graphiques
+# - zoo     : moyenne mobile (rollmean)
+# - forecast: lissage exponentiel (ses)
+
+library(ggplot2)
+library(zoo)
+library(forecast)
+```
+
+
+```{r}
+## 1. Importez dans R les données du fichier got_battles.csv.
+
+got <- read.csv("got_battles.csv")
+
+# Aperçu des données
+head(got)
+str(got)
+```
+
+
+
+
+```{r}
+## 2. Pour attacker_size et defender_size, remplacer les NA par 0.
+
+# On remplace les valeurs manquantes par 0 avec is.na(...)
+got$attacker_size[is.na(got$attacker_size)] <- 0
+got$defender_size[is.na(got$defender_size)] <- 0
+```
+
+
+```{r}
+## 3. Ajouter une colonne size = attacker_size + defender_size.
+
+got$size <- got$attacker_size + got$defender_size
+
+# On va utiliser battle_number comme temps t (série chronologique)
+# car c'est déjà 1,2,3,... dans l’ordre des batailles.
+got$t <- got$battle_number
+```
+
+
+```{r}
+## 4. Lissage de la série size par régression linéaire locale (loess) avec span=0.3.
+
+
+# Ici, on remplace x par size, et on fixe span = 0.3 (niveau de lissage).
+
+res_loess_got <- loess(size ~ t, data = got, span = 0.3)
+# On stocke la série lissée (valeurs ajustées) dans une nouvelle colonne
+got$size_lisse <- res_loess_got$fitted
+```
+
+
+```{r}
+## 5. Tracer sur un même graphique la série brute (size) et la série lissée.
+
+# On utilise ggplot2 :
+ggplot(got, aes(x = t, y = size)) +
+  geom_point() +                                    # points bruts
+  geom_line(aes(y = size_lisse), col = "red", lwd = 1) +  # courbe lissée
+  labs(
+    title = "Série chronologique des tailles de batailles (size)",
+    x = "Numéro de bataille (t)",
+    y = "Taille totale (attacker_size + defender_size)"
+  )
+```
+
+
+```{r}
+## 6. Calculer les résidus du lissage.
+
+# Résidu = valeur observée - valeur lissée
+got$residus <- got$size - got$size_lisse
+
+# On peut visualiser grossièrement les résidus si on veut :
+plot(got$t, got$residus, type = "p",
+     main = "Résidus du lissage (size - size_lisse)",
+     xlab = "t (battle_number)", ylab = "Résidu")
+abline(h = 0, col = "red", lty = 2, lwd = 2)
+```
+
+
+```{r}
+## 7. Quantiles empiriques à 0.5% et 99.5% des résidus avec quantile.
+
+# Comme dans la méthode de seuillage par quantiles du Tuto 4,
+# on fixe alpha = 0.01, donc alpha/2 = 0.005 = 0.5%.
+
+q_residus <- quantile(got$residus, c(0.005, 0.995))
+q_residus
+
+# q_residus[1] = quantile à 0.5%
+# q_residus[2] = quantile à 99.5%
+```
+
+```{r}
+
+## 8. Déterminer les valeurs anormales de la série size à partir de ces quantiles.
+
+# Une valeur est anormale si son résidu est plus petit que le quantile 0.5%
+# ou plus grand que le quantile 99.5%.
+got$anormal <- (got$residus < q_residus[1]) | (got$residus > q_residus[2])
+
+# On regarde les lignes anormales :
+anomalies <- got[got$anormal == TRUE, ]
+anomalies
+
+# On peut aussi visualiser les points anormaux sur la série :
+cols <- c("black", "red")  # noir = normal, rouge = anormal
+plot(size ~ t, data = got, col = cols[got$anormal + 1], pch = 16,
+     main = "Série size avec anomalies (rouge)",
+     xlab = "t (battle_number)", ylab = "size")
+lines(size_lisse ~ t, data = got, col = "blue", lwd = 2)
+```
+
+
+```{r}
+## 9. Explication des anomalies (size et battle_type).
+
+# Ici, on interprète :
+# - Les anomalies correspondent aux batailles dont la taille totale (size)
+#   est très éloignée de la valeur "normale" prédite par le lissage local.
+#
+# Pour chaque anomalie, on peut regarder size et battle_type :
+
+anomalies[, c("battle_number", "name", "size", "battle_type")]
+
+# COMMENTAIRE  :
+# -> Les anomalies identifiées sont celles où :
+#   * la taille de la bataille (size = attacker_size + defender_size)
+#     est soit extrêmement grande, soit extrêmement petite par rapport
+#     aux autres batailles, d’après le lissage.
+#   * en les regardant, on voit par exemple :
+#       - une bataille avec une très petite taille totale (très peu de combattants),
+#         qui est donc anormale car la plupart des autres batailles impliquent
+#         beaucoup plus de troupes.
+#       - une bataille avec une taille totale extrêmement élevée (siège important),
+#         qui est anormale car elle mobilise beaucoup plus de combattants
+#         que les autres.
+# -> En comparant avec la variable battle_type, on peut souvent relier ces
+#   anomalies à un type de bataille particulier (par exemple un siège très
+#   massif ou au contraire une petite embuscade avec très peu de combattants).
+```
+
+
+
+############################################################
+# EXERCICE 2 – Simulation et tendance linéaire (4 points)
+############################################################
+
+
+```{r}
+## 1. Définir t avec 77 valeurs régulières entre 0 et 1 via seq.
+
+# seq(from, to, length.out = ...)
+t <- seq(0, 1, length.out = 77)
+t
+```
+
+
+```{r}
+## 2. Simuler 77 valeurs ~ N(0, 0.1²) et les mettre dans erreur.
+
+# rnorm(n, mean, sd)
+erreur <- rnorm(77, mean = 0, sd = 0.1)
+length(erreur)
+```
+
+
+```{r}
+## 3. Exécuter et expliquer : x <- 1 + t + erreur
+
+x <- 1 + t + erreur
+
+# EXPLICATION :
+# - 1 + t = une tendance linéaire (droite) qui commence à 1 pour t=0
+#   et qui augmente jusqu’à 2 pour t=1.
+# - erreur = bruit aléatoire autour de 0.
+# - x est donc une série chronologique qui suit la tendance linéaire 1+t,
+#   mais perturbée par un bruit gaussien de petite variance.
+
+# On peut regarder la série (t, x) :
+plot(t, x, type = "p",
+     main = "Série simulée x = 1 + t + erreur",
+     xlab = "t", ylab = "x")
+```
+
+
+
+```{r}
+
+## 4. Ajuster une tendance linéaire sur (t, x) et calculer le MSE.
+
+# Comme dans le Tuto 2 : lm(x ~ t, data)
+data_sim <- data.frame(t = t, x = x)
+
+modele_lin <- lm(x ~ t, data = data_sim)
+
+summary(modele_lin)
+
+# Les estimations :
+coef(modele_lin)
+
+# Interprétation attendue :
+# - L’ordonnée à l’origine (intercept) devrait être proche de 1
+# - Le coefficient de t devrait être proche de 1
+# - Cela confirme que la tendance vraie est 1 + t.
+
+# On ajoute la tendance estimée dans data_sim pour visualiser :
+data_sim$tendance <- modele_lin$fitted.values
+
+ggplot(data_sim, aes(x = t, y = x)) +
+  geom_point() +
+  geom_line(aes(y = tendance), col = "red", lwd = 1) +
+  labs(
+    title = "Tendance linéaire ajustée sur x",
+    x = "t",
+    y = "x"
+  )
+
+# Calcul du MSE (Mean Squared Error) :
+# MSE = moyenne des carrés des résidus = mean( (x - x_chapeau)^2 )
+
+residus_lin <- data_sim$x - data_sim$tendance
+MSE <- mean(residus_lin^2)
+MSE
+
+# INTERPRÉTATION :
+# - Le MSE mesure l’erreur moyenne entre les valeurs observées x et la tendance
+#   linéaire ajustée.
+# - Ici, comme on a simulé les données avec une vraie tendance linéaire
+#   plus un bruit de variance 0.1², on s’attend à un MSE relativement petit.
+# - Plus le MSE est faible, meilleure est la qualité de l’ajustement.
+```
+
+
+
+############################################################
+# EXERCICE 3 – Lissage mobile vs lissage exponentiel (2 points)
+############################################################
+
+```{r}
+## 1. Importer le fichier serie_chronologique_lissage.csv dans R.
+
+data_lis <- read.csv("serie_chronologique_lissage.csv")
+head(data_lis)
+str(data_lis)
+# Colonnes : t et x.
+```
+
+
+```{r}
+## 2. Appliquer :
+##    - lissage mobile d’ordre 2
+##    - lissage exponentiel simple (γ = 0.5)
+##    sur la série brute x.
+
+### 2.1 Lissage mobile d’ordre 2
+
+# Dans le Tuto 1, ordre k = 3 correspond à une fenêtre de taille 2*k+1.
+# Ici, ordre 2 => k = 2 => fenêtre = 2*k + 1 = 5.
+k <- 2
+res_rollmean <- rollmean(data_lis$x, k = 2*k + 1)
+
+# On remet le résultat dans data_lis en rajoutant des NA au début et à la fin
+# (comme dans le Tuto 1) pour avoir la même longueur que la série brute.
+data_lis$mm_ord2 <- c(rep(NA, k),
+                      res_rollmean,
+                      rep(NA, k))
+
+### 2.2 Lissage exponentiel simple avec γ = 0.5
+
+# Comme dans le Tuto 1 section "Lissage exponentiel" :
+res_ses <- ses(data_lis$x, alpha = 0.5, initial = "simple")
+
+# On récupère la série lissée (fitted) :
+data_lis$exp_gamma05 <- res_ses$fitted
+
+# Visualisation des trois séries : brute, mm, exp
+ggplot(data_lis, aes(x = t, y = x)) +
+  geom_point() +
+  geom_line(aes(y = mm_ord2), col = "red", lwd = 1) +
+  geom_line(aes(y = exp_gamma05), col = "blue", lwd = 1) +
+  labs(
+    title = "Lissage mobile ordre 2 vs lissage exponentiel (γ = 0.5)",
+    x = "t",
+    y = "x"
+  )
+```
+
+
+
+```{r}
+
+## 3. Calculer la moyenne des écarts entre les deux séries lissées.
+
+# On calcule la différence point par point entre mm_ord2 et exp_gamma05.
+# Ici on prend la distance absolue, puis la moyenne (moyenne des écarts).
+# On enlève les NA avec na.rm=TRUE.
+
+ecarts <- abs(data_lis$mm_ord2 - data_lis$exp_gamma05)
+mean_ecarts_lissages <- mean(ecarts, na.rm = TRUE)
+mean_ecarts_lissages
+
+# INTERPRÉTATION :
+# - Cette valeur représente l’écart moyen entre les deux méthodes de lissage.
+# - Si la moyenne des écarts est petite, les deux lissages donnent des résultats proches.
+# - Si elle est grande, cela signifie que la manière de lisser (mobile vs exponentiel)
+#   influence fortement la forme de la série lissée.
+```
+
+
+
+############################################################
+# EXERCICE 4 – Interpolation et qualité (8 points)
+############################################################
+
+```{r}
+## 1. Importer le fichier serie_chronologique_interpolation_3.csv dans un objet data.
+
+data <- read.csv("serie_chronologique_interpolation_3.csv")
+head(data)
+str(data)
+# Colonnes : t et x
+```
+
+
+```{r}
+## 2. Exécuter et expliquer les lignes suivantes :
+
+set.seed(123)  # pour reproduire le même échantillon aléatoire si besoin
+
+index_sub <- sample(1:nrow(data), 100)
+index_sub <- c(1, sort(index_sub), nrow(data))  # on met le premier et le dernier indice
+
+data_sub <- data[index_sub, ]
+
+# EXPLICATION :
+# - sample(1:nrow(data), 100) : on tire au hasard 100 indices parmi toutes les lignes
+#   de la série initiale (sous-échantillonnage).
+# - c(1, sort(index_sub), nrow(data)) : on ajoute l’indice 1 (début) et nrow(data) (fin)
+#   pour être sûr de garder les extrémités de la série, et on trie les indices.
+# - data_sub : sous-série qui contient uniquement les 100 instants choisis + début + fin.
+#   C’est à partir de cette sous-série que l’on va interpoler pour reconstituer
+#   la série complète.
+```
+
+
+```{r}
+## 3. Définir la fonction d’interpolation linéaire, l’interpréter, puis l’utiliser.
+
+# On corrige légèrement la fonction pour qu’elle fonctionne bien :
+interpolation_lineaire <- function(t, x, new_t) {
+  n <- length(t)
+  new_n <- length(new_t)
+  new_x <- rep(NA, new_n)
+  
+  for (i in 1:new_n) {
+    # On cherche les indices "avant" et "après" le temps new_t[i]
+    index_avant <- rev(which(t <= new_t[i]))[1]  # dernier t <= new_t[i]
+    index_apres <- which(t >= new_t[i])[1]      # premier t >= new_t[i]
+    
+    t1 <- t[index_avant]
+    t2 <- t[index_apres]
+    x1 <- x[index_avant]
+    x2 <- x[index_apres]
+    
+    # Cas particulier : si on est avant le premier point
+    if (is.na(index_avant)) {
+      new_x[i] <- x2
+    # Cas particulier : si on est après le dernier point
+    } else if (is.na(index_apres)) {
+      new_x[i] <- x1
+    # Si t1 == t2 (on est exactement sur un point connu)
+    } else if (t1 == t2) {
+      new_x[i] <- x1
+    # Cas général : interpolation linéaire entre (t1, x1) et (t2, x2)
+    } else {
+      new_x[i] <- x1 + (x2 - x1) * (new_t[i] - t1) / (t2 - t1)
+    }
+  }
+  
+  df <- data.frame(t = new_t, x = new_x)
+  return(df)
+}
+
+# INTERPRÉTATION DE LA FONCTION :
+# - t, x : les temps et valeurs connus (sous-série).
+# - new_t : les nouveaux temps où l’on veut interpoler (ici tous les t de data).
+# - Pour chaque new_t[i], on trouve le point juste avant (t1, x1) et juste après (t2, x2).
+# - On calcule la valeur interpolée new_x[i] en faisant une interpolation linéaire
+#   entre ces deux points.
+# - On renvoie un data.frame avec t = new_t et x = new_x (valeurs interpolées).
+
+# On applique la fonction pour interpoler sur toute la grille data$t
+res_interpolation <- interpolation_lineaire(data_sub$t, data_sub$x, data$t)
+
+# On stocke la série interpolée dans une colonne interpolation de data
+data$interpolation <- res_interpolation$x
+
+# Ce qu’on obtient : data contient maintenant la série brute (x)
+# et la série interpolée (interpolation) pour chaque instant t.
+```
+
+
+```{r}
+## 4. Tracer sur un même graphique la série brute et la série interpolée.
+
+ggplot(data, aes(x = t, y = x)) +
+  geom_point(size = 1) +  # série brute
+  geom_line(aes(y = interpolation), col = "red", lwd = 1) +
+  labs(
+    title = "Série brute vs série interpolée",
+    x = "t",
+    y = "x"
+  )
+```
+
+
+```{r}
+## 5. Calculer la moyenne des écarts entre la série brute et la série interpolée.
+
+# On prend l’écart absolu point par point et on fait la moyenne.
+ecarts_interp <- abs(data$x - data$interpolation)
+mean_ecarts_une_fois <- mean(ecarts_interp, na.rm = TRUE)
+mean_ecarts_une_fois
+
+# INTERPRÉTATION :
+# - Cette moyenne des écarts mesure l’erreur moyenne commise lorsqu’on
+#   reconstruit la série complète en interpolant à partir du sous-échantillon data_sub.
+# - Plus cette moyenne est petite, meilleure est la qualité de l’interpolation.
+```
+
+
+```{r}
+## 6. Boucle pour répéter l’expérience 1000 fois avec des sous-échantillonnages différents.
+
+mean_ecarts <- rep(NA, 1000)
+
+for (b in 1:1000) {
+  # 1) Sous-échantillonnage aléatoire
+  index_sub <- sample(1:nrow(data), 100)
+  index_sub <- c(1, sort(index_sub), nrow(data))
+  data_sub <- data[index_sub, ]
+  
+  # 2) Interpolation linéaire à partir de ce sous-échantillon
+  res_interpolation <- interpolation_lineaire(data_sub$t, data_sub$x, data$t)
+  
+  # 3) Calcul des écarts entre la série brute et la série interpolée
+  ecarts_b <- abs(data$x - res_interpolation$x)
+  
+  # 4) Moyenne des écarts pour cette répétition
+  mean_ecarts[b] <- mean(ecarts_b, na.rm = TRUE)
+}
+
+# mean_ecarts contient 1000 valeurs :
+#   la qualité moyenne de l’interpolation pour 1000 sous-échantillonnages
+#     différents.
+```
+
+
+```{r}
+## 7. Tracer l’histogramme des moyennes des écarts et interpréter.
+
+hist(mean_ecarts,
+     main = "Histogramme des moyennes des écarts (interpolation)",
+     xlab = "Moyenne des écarts |x - x_interpolé|",
+     breaks = 20)
+
+# INTERPRÉTATION :
+# - L’histogramme montre la distribution des erreurs moyennes d’interpolation
+#   selon le sous-échantillonnage choisi.
+# - Si la plupart des valeurs de mean_ecarts sont petites et regroupées,
+#   cela indique que l’interpolation linéaire est globalement fiable
+#   même quand on choisit au hasard les points connus.
+# - Si la distribution est large ou comporte des valeurs élevées, cela veut
+#   dire que la qualité de l’interpolation dépend beaucoup du sous-échantillonnage :
+#   certains sous-échantillons permettent une très bonne reconstruction,
+#   alors que d’autres sous-échantillons entraînent de grandes erreurs.
+```
+

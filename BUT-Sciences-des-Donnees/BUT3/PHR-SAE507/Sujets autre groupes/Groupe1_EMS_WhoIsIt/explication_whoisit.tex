@@ -1,0 +1,72 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « Who is it ? » \\ \large Notre résolution (Groupe 1, partie EMS)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a compris du sujet}
+
+Le but est de retrouver un joueur de rugby de la Coupe du monde 2015 qui détient un célèbre record dans son pays. On part d'une liste de 646 joueurs et on applique une suite de 10 questions à faire dans l'ordre. Chaque question retire des joueurs. À la fin, il n'en reste qu'un seul, et c'est la réponse.
+
+Deux règles sont imposées par l'énoncé :
+\begin{enumerate}[nosep]
+  \item tout doit être fait en R, avec la graine aléatoire fixée à 1 ;
+  \item chaque question travaille sur le résultat de la question précédente, pas sur les données de départ.
+\end{enumerate}
+
+L'énoncé donne aussi deux points de contrôle : il doit rester 555 lignes après la question 3, et 505 après la question 5. Ils nous ont servi à vérifier qu'on ne s'était pas trompés.
+
+\section{Les données}
+
+\begin{enumerate}[nosep]
+  \item \texttt{data\_rugby.csv} : 646 joueurs, 9 colonnes. Six sont quantitatives (\texttt{caps}, \texttt{years\_since\_debut}, \texttt{age}, \texttt{approx\_age\_debuted}, \texttt{height\_cm}, \texttt{weight\_kg}) et trois sont textuelles (\texttt{team}, \texttt{name}, \texttt{position}).
+  \item \texttt{data\_continent.csv} : la correspondance entre chaque équipe et son continent.
+\end{enumerate}
+
+Détail technique : \texttt{data\_rugby.csv} utilise le point-virgule comme séparateur et il est encodé en Latin-1 (à cause des accents dans certains noms). On en a tenu compte à la lecture.
+
+\section{Comment on a fait, étape par étape}
+
+\begin{enumerate}
+  \item \textbf{Question 1.} On importe les deux fichiers et on fixe la graine aléatoire à 1. La graine rend reproductible le résultat du k-means de la question 6.
+  \item \textbf{Question 2.} On compte le nombre total de valeurs manquantes (cases vides et NA). On en trouve 9. On supprime ensuite toutes les lignes qui ont au moins une valeur manquante. Il reste 643 joueurs.
+  \item \textbf{Question 3.} On supprime les joueurs dont le nombre de sélections (\texttt{caps}) est strictement inférieur à ce nombre 9. Il reste 555 joueurs. Premier point de contrôle validé.
+  \item \textbf{Question 4.} On construit une régression linéaire qui explique \texttt{caps} à partir des cinq autres variables quantitatives. On calcule la distance de Cook de chaque joueur, qui mesure son influence sur le modèle, et on retire les joueurs dont la distance dépasse le seuil $4/n$ (joueurs trop atypiques). Il reste 517 joueurs.
+  \item \textbf{Question 5.} On réalise une analyse en composantes principales (ACP) centrée et réduite sur les six variables quantitatives, en gardant 3 axes. On stocke les coordonnées sur ces axes dans X1, X2 et X3. On calcule les quantiles à 1~\% et 99~\% de X3 et on retire les joueurs situés en dehors de cet intervalle (les plus extrêmes sur le troisième axe). Il reste 505 joueurs. Deuxième point de contrôle validé.
+  \item \textbf{Question 6.} On revient aux données sans l'ACP. On standardise les variables, puis on sépare les joueurs en 2 groupes avec la méthode des k-means.
+  \item \textbf{Question 7.} On compare le poids moyen des deux groupes (100,9 kg contre 105,5 kg) et on garde le groupe le plus lourd. Il reste 184 joueurs.
+  \item \textbf{Question 8.} On construit une nouvelle régression qui explique \texttt{caps} à partir de toutes les autres variables sauf \texttt{name}. On calcule la prédiction et le résidu de chaque joueur (le résidu est l'écart entre les sélections réelles et celles prédites). Pour chaque équipe, on garde le joueur ayant la prédiction la plus élevée. Il reste 20 joueurs, un par équipe.
+  \item \textbf{Question 9.} On compte les joueurs par continent et par position. Le continent le plus représenté est l'Europe, la position la plus représentée est Full Back. On garde seulement les joueurs européens occupant ce poste. Il reste 3 joueurs.
+  \item \textbf{Question 10.} On garde le joueur dont le résidu de la question 8 est positif. Il n'en reste qu'un.
+\end{enumerate}
+
+\section{Le résultat}
+
+Le joueur restant est \textbf{Merab Kvirikashvili}, de l'équipe de \textbf{Georgia}, au poste de Full Back, avec 88 sélections.
+
+Ce résultat est cohérent avec l'indice de départ : Merab Kvirikashvili est le meilleur réalisateur de l'histoire du rugby géorgien, donc il détient bien un célèbre record dans son pays. La réponse a été envoyée à M. Migdal par mail, avec le nom et le prénom du joueur.
+
+\section{Pourquoi on est sûrs du résultat}
+
+\begin{enumerate}[nosep]
+  \item Les deux points de contrôle de l'énoncé tombent exactement : 555 lignes après la question 3, 505 après la question 5.
+  \item Le pipeline se termine sur un seul joueur, comme l'énoncé l'annonce.
+  \item Le joueur trouvé détient bien un record national, ce qui correspond à l'indice de départ.
+\end{enumerate}
+
+Le script complet est dans \texttt{whoisit\_solution.R}. Il contient deux vérifications automatiques qui s'arrêtent si on ne retrouve pas 555 puis 505 lignes, ce qui garantit que les étapes sont faites dans le bon ordre.
+
+\end{document}

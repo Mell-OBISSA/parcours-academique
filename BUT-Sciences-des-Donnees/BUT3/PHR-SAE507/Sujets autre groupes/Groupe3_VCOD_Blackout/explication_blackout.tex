@@ -1,0 +1,159 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{fancyvrb}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « Opération BLACKOUT » \\ \large Notre résolution (Groupe 3, partie VCOD)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Contexte et objectifs}
+
+NEXORA Technologies a détecté une activité suspecte autour de son projet stratégique ORION, une plateforme de maintenance prédictive dont les algorithmes et les jeux de données sont des actifs sensibles. Notre enquête devait déterminer quel salarié avait participé à la fuite, son poste et son département, l'adresse IP utilisée, les moments d'envoi, le montant financier associé et le volume de données exporté.
+
+On a procédé par étapes, en croisant le site intranet, les données RH, les comptes utilisateurs, un message chiffré et les journaux de connexion. L'infrastructure n'est accessible que depuis le réseau de l'école (serveur \texttt{135.116.197.181}, base PostgreSQL \texttt{nexora}), via le proxy de l'IUT.
+
+\section{Environnement technique}
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Outil & Utilisation \\
+\hline
+\texttt{ncat}    & Tunnel réseau vers le serveur distant via le proxy \\
+\texttt{wget}    & Télécharger les fichiers exposés \\
+\texttt{psql}    & Interroger la base PostgreSQL \\
+SQL              & Identifier les salariés, analyser les accès \\
+\texttt{base64}  & Décoder la pièce jointe \\
+\texttt{openssl} & Déchiffrer le message \\
+R                & Calculer la masse salariale par département \\
+Navigateur       & Explorer l'intranet et les espaces utilisateurs \\
+\hline
+\end{tabular}
+\end{center}
+
+Le tunnel vers la base a été monté ainsi :
+
+\begin{Verbatim}[fontsize=\small]
+ncat -lk 127.0.0.1 15432 --sh-exec \
+  "ncat --proxy proxyau.iut.uca.fr:8080 --proxy-type http 135.116.197.181 443" &
+psql "host=127.0.0.1 port=15432 dbname=nexora user=enqueteur"
+\end{Verbatim}
+
+Deux comptes PostgreSQL ont servi : \texttt{enqueteur} (données RH) et \texttt{journaux} (journaux de connexion).
+
+\section{Étape 1 : découverte des ressources}
+
+Le \texttt{robots.txt} du serveur révèle des chemins sensibles (\texttt{/intranet/} et \texttt{/archives-paie-2026/export\_paie\_2026.csv}). On télécharge le fichier de paie, qui contient par salarié : identifiant, poste, département, salaire mensuel, ancienneté, niveau hiérarchique. Les salaires sont écrits dans des formats hétérogènes (\texttt{3200€}, \texttt{3 550 €}, \texttt{2 750,00 €}), à nettoyer avant tout calcul.
+
+\section{Étape 2 : la masse salariale, mot de passe de la base}
+
+Le mot de passe du compte \texttt{enqueteur} est la masse salariale mensuelle du département le plus coûteux. On lit le CSV avec R (séparateur \texttt{;}), on nettoie les montants, on somme par département. Le département Recherche et développement ressort avec \textbf{141 000 euros}, qui sert de mot de passe.
+
+\section{Étape 3 : les salariés ayant accès à ORION}
+
+On croise \texttt{employes}, \texttt{departements}, \texttt{postes} et \texttt{acces\_serveurs} pour isoler les droits privilégiés sur ORION :
+
+\begin{Verbatim}[fontsize=\small]
+SELECT e.id_employe, e.nom, e.prenom, e.email,
+       d.nom_departement, p.intitule,
+       a.nom_serveur, a.niveau_acces, a.date_attribution
+FROM employes e
+JOIN departements d   ON e.id_departement = d.id_departement
+JOIN postes p         ON e.id_poste = p.id_poste
+JOIN acces_serveurs a ON e.id_employe = a.id_employe
+WHERE a.nom_serveur ILIKE '%ORION%'
+  AND a.niveau_acces IN ('lecture_ecriture', 'administrateur')
+ORDER BY d.nom_departement, e.nom;
+\end{Verbatim}
+
+Cinq salariés privilégiés ressortent : Arthur Lefèvre, Virginie Wagner (Informatique), Hélène Marchetti, Julien Morvan, Claire Vasseur (R\&D). On retient les trois du département R\&D.
+
+\section{Étape 4 : les comptes intranet}
+
+Le code source de la page de connexion contient un commentaire HTML pointant vers une sauvegarde : \texttt{/sauvegardes/2026-11/comptes\_rd\_export.csv}. Ce fichier contient identifiants, sels et empreintes SHA-256 des comptes R\&D. La charte informatique indique que le mot de passe se construit à partir du prénom, de l'année d'embauche et d'un caractère spécial ; on accède ainsi aux espaces des trois salariés.
+
+\begin{itemize}[nosep]
+  \item \textbf{Hélène Marchetti} : elle avait signalé des volumes sortants anormaux le 6 novembre. Une réponse cybersécurité (10 novembre) mentionne une pièce jointe chiffrée en AES-256-CBC + PBKDF2, phrase secrète inconnue à ce stade.
+  \item \textbf{Julien Morvan} : une note contient la phrase secrète \texttt{tamaris-K7-orage-1958-saphir}, une alerte du 9 novembre à 8 h 42, et une information bancaire (transfert inhabituel de 85 000 euros le samedi 7 novembre 2026).
+\end{itemize}
+
+\section{Étape 5 : déchiffrement de la pièce jointe}
+
+\begin{Verbatim}[fontsize=\small]
+base64 -d piece_jointe.txt > piece_jointe.bin
+file piece_jointe.bin        # openssl enc'd data with salted password
+openssl enc -d -aes-256-cbc -pbkdf2 \
+  -in piece_jointe.bin -out message_dechiffre.txt \
+  -pass pass:'tamaris-K7-orage-1958-saphir'
+\end{Verbatim}
+
+Le message déchiffré désigne un destinataire « VEGA », trois livraisons, des envois chaque vendredi à 23 h 17, l'IP de relais \texttt{203.0.113.47}, un solde de 85 000 euros, et donne l'accès au compte \texttt{journaux}.
+
+\section{Étape 6 : les journaux de connexion}
+
+Avec le compte \texttt{journaux}, on cible les exports ORION du vendredi à 23 h 17 :
+
+\begin{Verbatim}[fontsize=\small]
+SELECT * FROM connexions
+WHERE nom_serveur = 'SERVEUR_ORION'
+  AND EXTRACT(ISODOW FROM date_connexion) = 5
+  AND EXTRACT(HOUR   FROM date_connexion) = 23
+  AND EXTRACT(MINUTE FROM date_connexion) = 17
+ORDER BY date_connexion;
+\end{Verbatim}
+
+Trois événements correspondent, tous par le salarié 42, depuis \texttt{203.0.113.47}, action « Export » :
+
+\begin{center}
+\begin{tabular}{lcc}
+\hline
+Date & Heure & Volume \\
+\hline
+23/10/2026 & 23:17:08 & 412,60 Mo \\
+30/10/2026 & 23:17:41 & 538,25 Mo \\
+06/11/2026 & 23:17:12 & 689,90 Mo \\
+\hline
+\end{tabular}
+\end{center}
+
+Volume total : $412{,}60 + 538{,}25 + 689{,}90 = \textbf{1\,640{,}75}$ Mo (environ 1,64 Go).
+
+\section{Étape 7 : l'identité du salarié}
+
+De retour sur \texttt{enqueteur}, la requête sur l'employé 42 donne \textbf{Julien Morvan, Directeur R\&D}.
+
+\section{Informations finales}
+
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Champ & Valeur \\
+\hline
+Nom et prénom        & Julien Morvan \\
+Poste                & Directeur R\&D \\
+Adresse IP           & 203.0.113.47 \\
+Heure des envois     & Chaque vendredi à 23 h 17 \\
+Montant convenu      & 85 000 euros \\
+Volume total exporté & 1 640,75 Mo \\
+\hline
+\end{tabular}
+\end{center}
+
+\section{Conclusion}
+
+Les éléments techniques désignent Julien Morvan, Directeur R\&D, comme le salarié associé aux trois exports suspects (23 octobre, 30 octobre, 6 novembre 2026, à 23 h 17, depuis 203.0.113.47). Le message déchiffré annonçait exactement trois livraisons à ce créneau, par ce relais, et un solde de 85 000 euros corroboré par l'alerte bancaire. On reste prudent sur un point : les journaux prouvent l'utilisation du compte 42, pas à eux seuls l'identité physique de la personne derrière chaque connexion.
+
+\end{document}

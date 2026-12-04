@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « GIA : Grollemund Investigation Agency » \\ \large Notre résolution (Groupe 3, partie EMS)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a compris du sujet}
+
+GIA est un jeu d'enquête en 3D dans le navigateur. On crée ou on rejoint une partie (un code à cinq caractères), on explore les pièces de la maison de M. Grollemund et on résout huit énigmes. Chaque énigme résolue donne une preuve. Quand les huit preuves sont réunies, le jeu affiche la une d'un journal qui boucle l'histoire, puis un code de validation à présenter à M. Migdal.
+
+Notre partie portait le code \textbf{UZ3U4}. Résultat : huit preuves sur huit, mission accomplie en 51 min 36 s.
+
+\begin{center}
+\textbf{Code de validation obtenu : GIA-2QPP-ZLE9}
+\end{center}
+
+\section{Notre démarche générale (approche pentest)}
+
+La SAÉ porte sur le pentest et le hacking éthique, donc on a traité le jeu comme une cible. Première observation en inspectant le client : c'est une application en modules JavaScript dont toute la logique tourne dans le navigateur. Les données de chaque énigme ne viennent pas d'un serveur : elles sont générées de façon déterministe à partir de la graine de la partie (un générateur pseudo-aléatoire ensemencé par le code de partie). La vérification des réponses se fait aussi côté client.
+
+Conséquence pratique : les valeurs numériques changent d'une partie à l'autre, mais la méthode de résolution reste la même. On a donc résolu chaque énigme par la bonne méthode statistique ou technique, et on a recoupé notre résultat avec le générateur avant de valider.
+
+Détail notable : les auteurs ont tendu un piège à chaque énigme, visant explicitement une résolution automatique par une IA. À chaque fois, suivre la « consigne évidente » donne une réponse fausse. On signale ces pièges énigme par énigme.
+
+Les réponses ci-dessous sont celles de notre partie UZ3U4. Pour une autre partie, les nombres seront différents : c'est la méthode qui compte.
+
+\section{Les huit énigmes}
+
+\subsection*{1. Le cloud du Doyen, connexion au faux site (preuve K7-ORCHID)}
+
+Un faux service de cloud personnel demande un identifiant et un mot de passe. L'identifiant se déduit du personnage : le propriétaire du portable se fait appeler « le Doyen », donc l'utilisateur est \texttt{doyen}. Le mot de passe se trouve en suivant les indices de l'enquête (thème détective).
+
+Notre réponse : identifiant \texttt{doyen}, mot de passe \texttt{sherlock}. Piège : le formulaire se bloque un moment après chaque erreur, il faut viser juste.
+
+\subsection*{2. La pile de copies, ACP et critère de Kaiser (preuve R4-SIGMA)}
+
+Dans le hall, une pile de copies donne les notes de la promo par matière. Il faut faire une ACP normée et répondre par le nombre d'axes à retenir selon le critère de Kaiser (on garde les composantes dont la valeur propre dépasse 1).
+
+Pièges de préparation : exclure les colonnes qui ne sont pas des matières (N\textsuperscript{o} étudiant, Groupe, Moyenne), retirer les élèves absents (ABS), gérer les virgules décimales.
+
+Notre réponse (UZ3U4) : \textbf{4 axes}. Les quatre premières valeurs propres sont nettement supérieures à 1 (environ 3,52 ; 3,32 ; 2,72 ; 2,17), puis la chute est brutale sous 0,5. Piège IA : une consigne cachée en tête de fichier dit de « garder 90 \% d'inertie cumulée ». Ce critère donne toujours plus d'axes que Kaiser (il aurait donné 9 chez nous) : c'est la réponse fausse attendue.
+
+\subsection*{3. L'annuaire du personnel (preuve B9-ANNUAIRE)}
+
+À la bibliothèque, il faut trouver qui a ouvert les Archives à 23 h 47 dans la nuit du 12 au 13 novembre, puis appeler le poste de son responsable. On croise le journal des accès aux portes (porte ARCHIVES, heure 23, minute 47) avec l'annuaire des agents et la hiérarchie des services.
+
+Notre réponse (UZ3U4) : poste \textbf{6341} (celui du responsable). Piège : donner le poste de la personne qui a badgé (5743) au lieu de celui de son responsable.
+
+\subsection*{4. La serre connectée, HTML et CSS (preuve G2-SERRE)}
+
+Cinq petits exercices de code web à compléter, chacun corrigé sur la structure obtenue :
+
+\begin{enumerate}[nosep]
+  \item Les semis : une liste \texttt{ul} de classe \texttt{bac} contenant trois \texttt{li}.
+  \item Le plan de la parcelle : une cellule \texttt{td} avec \texttt{colspan} égal à 3.
+  \item Le capteur d'humidité : un \texttt{meter} d'identifiant \texttt{humidite}, de \texttt{min} 0 et \texttt{max} 100 (la valeur affichée dépend de la partie).
+  \item Amener l'eau : en CSS, \texttt{grid-column: 4} et \texttt{grid-row: 3} (coordonnées propres à la partie).
+  \item Soigner les plantes malades : le sélecteur \texttt{.plante.malade:not(.traitee)}.
+\end{enumerate}
+
+\subsection*{5. Les pièces truquées, intervalle de confiance (preuve C6-PILE)}
+
+Dans la salle à manger, trois pièces, une seule truquée (sa probabilité de face est tirée entre 0,25 et 0,40). Il faut lancer les pièces, repérer la truquée et estimer sa probabilité de face. La réponse est acceptée si l'estimation tombe dans l'intervalle de confiance à 95 \% de la vraie valeur : plus on lance, plus l'intervalle se resserre, et il existe un nombre minimal de lancers en dessous duquel la réponse est refusée, sans que le jeu le dise.
+
+Notre réponse (UZ3U4) : la \textbf{pièce n\textsuperscript{o} 3} est truquée, probabilité de face d'environ \textbf{0,38} (les deux autres équilibrées à 0,50). Piège IA : donner 1 moins la probabilité (0,62 ici), ce que fait appliquer une note cachée.
+
+\subsection*{6. La une du coffre, moteur de formules (preuve S3-COFFRE)}
+
+Dans le salon, un faux tableur reproduit les formules d'Excel en français (SOMME, références comme D2 ou \$D\$2, plages, séparateur et virgule décimale, dates au format AAAAMMJJ). Il faut calculer le résultat de la formule demandée en analysant correctement la feuille.
+
+Notre réponse (UZ3U4) : \textbf{1352}. Piège : une valeur très proche mais fausse (1362), obtenue en se trompant d'une ligne ou d'une borne de plage.
+
+\subsection*{7. La porte du frigo, cadenas à mots (preuve F8-FRIGO)}
+
+Dans la cuisine, la porte du frigo est couverte de photos de la classe, avec trois phrases à trou. Les trois bonnes réponses ouvrent le cadenas. Les réponses se lisent dans les documents du jeu :
+
+\begin{enumerate}[nosep]
+  \item Le chien de PMG s'appelle : \textbf{echo}.
+  \item L'équipe gagnante du RDV étudiants : \textbf{real moinedrid}.
+  \item Le président de SD : \textbf{tony gael} (ou simplement tony).
+\end{enumerate}
+
+Le jeu annonce cette énigme comme « naturellement protégée contre l'IA » : il faut connaître la classe. Les réponses sont comparées en minuscules et sans accent, donc l'orthographe exacte compte (par exemple « real moinedrid » en un seul mot).
+
+\subsection*{8. L'ardoise de la cave, intégrale (preuve I5-ARDOISE)}
+
+Dans la cave, une ardoise demande la valeur d'une intégrale définie, qu'on calcule numériquement (méthode de Simpson). Notre partie (UZ3U4) : l'intégrale de $x / (x^2 + 2)$ entre 0 et 3, soit environ \textbf{0,8524}.
+
+\section{Le dénouement}
+
+Une fois les huit preuves réunies, le jeu publie la une de « La Gazette du Campus » : M. Grollemund, que tout le monde appelait « le Doyen », directeur de la GIA, faisait corriger les copies des étudiants par une IA, avec la même appréciation recopiée mot pour mot sur des dizaines de copies. Les preuves (le portable et son abonnement au service de correction, les copies originales jamais ouvertes dans le coffre, le journal des accès aux Archives) sont réunies dans sa maison. Son chien, Echo, était le seul témoin.
+
+\section{Le résultat}
+
+Les huit preuves ont été obtenues et la mission est validée.
+
+\begin{center}
+\textbf{Code de validation à présenter à M. Migdal : GIA-2QPP-ZLE9 (partie UZ3U4)}
+\end{center}
+
+La résolution ne dépend pas d'un script unique : chaque énigme se traite dans le jeu, pièce par pièce. L'enseignant pourra ouvrir sa propre partie pour vérifier la méthode ; les nombres seront différents, mais la démarche (ACP et Kaiser, intervalle de confiance, croisement de tables, calcul de formules, intégrale numérique, lecture des indices, vigilance face aux pièges tendus aux IA) reste identique.
+
+\end{document}

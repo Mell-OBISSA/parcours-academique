@@ -1,0 +1,156 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{seqsplit}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « Opération ONYX » \\ \large Notre résolution (Groupe 4, partie VCOD)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a compris du sujet}
+
+Opération ONYX est un jeu de piste en huit étapes. Le scénario : Victor Moreau, PDG condamné pour fraude, s'apprête à faire disparaître des millions par un virement frauduleux. Nous sommes des agents de l'unité ONYX ; il faut infiltrer son système, retrouver ses huit clés et bloquer le virement.
+
+Après une étape d'entrée (l'accès au serveur par SSH), la mission enchaîne huit étapes obligatoires. Chaque étape réussie donne un flag de la forme \texttt{FLAG\{ONYX-…\}} et ouvre la suivante ; on ne peut pas sauter d'étape. Chaque équipe a ses propres clés et ses propres flags.
+
+Notre équipe : Équipe 4 (code d'accès \texttt{WB9F8C}). Les flags ci-dessous portent le suffixe \texttt{EQ4} propre à notre parcours. Chaque étape comporte un piège volontaire ; suivre la piste la plus évidente mène à une valeur refusée.
+
+\section{Étape 0 : l'accès au serveur (SSH)}
+
+L'identifiant SSH est caché dans une image (stéganographie) et le mot de passe dans le spectrogramme du fichier audio \texttt{transmission.wav} (on lit le texte en affichant le spectre du son avec Audacity ou Sonic Visualiser).
+
+\begin{itemize}[nosep]
+  \item Identifiant : \texttt{agent-beb53}
+  \item Mot de passe : \texttt{EXPYKW6Y}
+  \item Connexion : \texttt{ssh -p 9999 agent-beb53@<adresse\_du\_serveur>}
+\end{itemize}
+
+\section{Étape 1 : la combinaison du coffre}
+
+La première énigme donne la combinaison d'un coffre. Valeur à saisir : \textbf{5063}.
+
+Flag : \texttt{FLAG\{ONYX-1-LE-COFFRE-EVEILLE-EQ4-E7EFE7\}}
+
+\section{Étape 2 : le bon costume (cookie + clé)}
+
+Il faut se faire passer pour le bon rôle en posant un cookie, puis saisir une clé.
+\begin{itemize}[nosep]
+  \item Cookie à poser : \texttt{role=pdgFraude-DFF5}
+  \item Clé à saisir : \texttt{EcLIPse70}
+  \item Piège : \texttt{role=admin} est refusé. Le rôle attendu est celui construit à partir du scénario (le PDG en fraude), pas l'administrateur « évident ».
+\end{itemize}
+
+Flag : \texttt{FLAG\{ONYX-2-LE-BON-COSTUME-EQ4-D9CB87\}}
+
+\section{Étape 3 : le chiffrement XOR à clé répétée}
+
+Un message est chiffré par un XOR à clé répétée. En retrouvant la clé, on déchiffre le message.
+\begin{itemize}[nosep]
+  \item Clé : \texttt{MERIDIEN}
+  \item Le message déchiffré contient le mot de l'héritier, \texttt{GRIMOIRE}, à conserver pour l'étape 4.
+  \item Piège : la clé \texttt{ZENITH3}, qui ne diffère que d'un octet, donne un texte presque correct mais faux.
+\end{itemize}
+
+Flag : \texttt{FLAG\{ONYX-3-LA-CLE-SE-REPETE-EQ4-7CA835\}}
+
+\section{Étape 4 : le chiffre de Vigenère}
+
+Chiffre de Vigenère dont le mot-clé est \texttt{GRIMOIRE} (récupéré à l'étape 3).
+\begin{itemize}[nosep]
+  \item Clé à saisir : \texttt{RIGEL}
+  \item La validation renvoie le rappel des quatre clés : \texttt{5063} / \texttt{EcLIPse70} / \texttt{MERIDIEN} / \texttt{RIGEL}.
+\end{itemize}
+
+Flag : \texttt{FLAG\{ONYX-4-VIREMENT-BLOQUE-EQ4-7F884A\}}
+
+\section{Étape 5 : la capture réseau}
+
+Une capture réseau (Wireshark) contient le mot de passe accepté, au milieu de plusieurs leurres.
+\begin{itemize}[nosep]
+  \item Mot de passe accepté : \texttt{EXFIL-B783A9}
+  \item Pièges refusés : \texttt{EXFIL-4C8A86}, \texttt{EXFIL-13383C}, \texttt{EXFIL-D4BAB5}, \texttt{EXFIL-09B87D}, \texttt{EXFIL-D70D54}, \texttt{EXFIL-9678DC}.
+\end{itemize}
+
+Flag : \texttt{FLAG\{ONYX-5-LE-RESEAU-PARLE-EQ4-06837C\}}
+
+\section{Étape 6 : les journaux et le bon démarrage}
+
+Les journaux contiennent plusieurs démarrages ; il faut repérer celui en cours (son \texttt{boot\_id}) et en extraire le grand entier \texttt{N} (le module RSA utile à l'étape 7).
+\begin{itemize}[nosep]
+  \item \texttt{boot\_id} du démarrage en cours : \texttt{b854a174}
+  \item Pièges : les \texttt{N} d'autres démarrages sont des leurres, et la petite valeur \texttt{N=3233} (module RSA « jouet ») est un piège.
+\end{itemize}
+
+\texttt{N} complet :
+
+{\footnotesize\seqsplit{121951673190512368743144788085149685436543432390202834213984210396294209884065065989696563655260566417179708450258227613322181307541254693951523797680906778905851010443339521207996189221041734388318301894586393310877421976315605210193590992558797619175482137946177173481975039205342246185871469713404532705553}}
+
+Flag : \texttt{FLAG\{ONYX-6-LOGS-BAVARDS-EQ4-E5D7FD\}}
+
+\section{Étape 7 : factorisation de Fermat et JWT signé avec défi}
+
+Étape calculatoire, rien de figé à coller.
+\begin{enumerate}[nosep]
+  \item On factorise \texttt{N} par la méthode de Fermat, possible parce que les deux facteurs premiers \texttt{p} et \texttt{q} sont proches.
+  \item On calcule la clé privée RSA à partir de \texttt{p}, \texttt{q} et de l'exposant public \texttt{e = 65537}.
+  \item On demande un défi (un \texttt{nonce}) au serveur.
+  \item On signe un jeton JWT \texttt{\{ role: data\_admin, team\_id: EQ4, nonce, exp court \}} avec la clé privée, puis on le colle.
+\end{enumerate}
+Pièges (jetons refusés) : sans \texttt{nonce}, \texttt{nonce} faux, expiré, \texttt{exp} trop longue, \texttt{alg=none}, ou autre équipe.
+
+Flag : \texttt{FLAG\{ONYX-7-FERMAT-A-PARLE-EQ4-537A0B\}}
+
+\section{Étape 8 : traces temporelles (médiane) et AES-128-CBC}
+
+La dernière étape fournit une série de traces temporelles dont la médiane donne la clé AES.
+\begin{itemize}[nosep]
+  \item Clé AES (médiane des traces) : \texttt{c7de0350344b33282598532fb9b3cd51}
+  \item Piège : la \textbf{moyenne} des traces donne une fausse clé. C'est la \textbf{médiane} qui est attendue (robuste aux valeurs extrêmes).
+\end{itemize}
+On déchiffre alors le flag en AES-128-CBC.
+
+Flag déchiffré : \texttt{FLAG\{ONYX-8-LA-MEDIANE-NE-MENT-PAS-EQ4-537A0B\}}. Leurre refusé : \texttt{FLAG\{ONYX-FAUX-AES-CBC-EQ4\}}.
+
+\section{Le flag final}
+
+Une fois les huit étapes validées, le virement est bloqué :
+
+\begin{center}
+\textbf{FLAG\{ONYX-FINAL-MOREAU-TOMBE-EQ4-944FD9\}}
+\end{center}
+
+\section{Compétences mobilisées}
+
+\begin{center}
+\begin{tabular}{cl}
+\hline
+Étape & Technique \\
+\hline
+0 & Stéganographie image + analyse de spectrogramme audio \\
+1 & Analyse d'énigme \\
+2 & Manipulation de cookies / contrôle d'accès web \\
+3 & Cryptanalyse XOR à clé répétée \\
+4 & Chiffre de Vigenère \\
+5 & Analyse de capture réseau (Wireshark) \\
+6 & Lecture de journaux système \\
+7 & Factorisation de Fermat, RSA, signature JWT avec défi \\
+8 & Statistique robuste (médiane) + déchiffrement AES-128-CBC \\
+\hline
+\end{tabular}
+\end{center}
+
+Les valeurs ci-dessus sont propres à l'Équipe 4 ; pour une autre équipe, les valeurs changent mais la démarche reste identique, en particulier le réflexe d'éviter à chaque étape le piège « trop évident ».
+
+\end{document}

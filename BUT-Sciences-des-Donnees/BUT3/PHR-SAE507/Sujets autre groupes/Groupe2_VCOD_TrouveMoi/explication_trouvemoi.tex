@@ -1,0 +1,57 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « Trouve-Moi » \\ \large Notre résolution (Groupe 2, partie VCOD)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a compris du sujet}
+
+Trouve-Moi est une chasse web : on passe de page en page, et chaque page est bloquée par un mot de passe à découvrir. Le nombre d'essais est illimité, et il y a onze mots de passe au total. On accède au jeu à l'adresse \texttt{https://groupea.infinityfree.me}, on saisit la lettre de notre groupe, puis on suit les instructions page après page.
+
+Le fil conducteur est la série Doctor Who : on reconnaît la chaîne BBC, l'acteur David Tennant (le dixième Docteur), les Anges Pleureurs (Weeping Angels) et d'autres références de l'univers. Chaque énigme pointe vers un terme ou un code de cet univers, qu'il faut retrouver en lisant attentivement la page (texte, images, code source) et, pour la dernière, en manipulant l'URL.
+
+\section{Les mots de passe, dans l'ordre}
+
+\begin{center}
+\begin{tabular}{clp{7.5cm}}
+\hline
+\# & Mot de passe & Piste \\
+\hline
+1 & \texttt{orange}        & couleur / indice d'échauffement \\
+2 & \texttt{bbc}           & la chaîne qui diffuse la série \\
+3 & \texttt{David Tennant} & l'acteur du dixième Docteur \\
+4 & \texttt{AngesPleureurs}& les Weeping Angels de la série \\
+5 & \texttt{SCP}           & référence demandée par l'énigme \\
+6 & \texttt{19.3.16}       & code à reconstituer (format date / référence) \\
+7 & \texttt{5gpp100p5}     & code mêlant chiffres et lettres, à décoder sur la page \\
+8 & \texttt{rouge}         & couleur demandée \\
+9 & \texttt{final.php}     & à placer dans l'URL pour atteindre l'écran final \\
+\hline
+\end{tabular}
+\end{center}
+
+La dernière étape ne se résout pas par un mot de passe saisi dans un champ, mais par une manipulation d'URL : on remplace la page courante par \texttt{final.php} dans l'adresse pour accéder directement à l'écran de victoire.
+
+\section{Technique}
+
+L'épreuve combine de la culture (reconnaître les références Doctor Who à partir d'indices visuels et textuels) et des réflexes web de base : lecture attentive de chaque page, inspection du code source quand l'indice n'est pas visible, reconstitution de codes, et manipulation de l'URL pour la dernière étape. C'est une bonne illustration de reconnaissance et d'exploration d'un site, sans attaque ni force brute : c'est la bonne lecture des indices qui débloque chaque page.
+
+\section{Note}
+
+On a consigné ici les neuf mots de passe retrouvés, dans l'ordre de progression, jusqu'à l'écran final atteint via \texttt{final.php}. Les onze étapes annoncées incluent le test d'introduction et des variantes selon la lettre de groupe ; la démarche reste la même d'un bout à l'autre : lire la page, identifier la référence, saisir le terme exact (la casse et l'orthographe comptent, par exemple \texttt{AngesPleureurs} en un seul mot).
+
+\end{document}

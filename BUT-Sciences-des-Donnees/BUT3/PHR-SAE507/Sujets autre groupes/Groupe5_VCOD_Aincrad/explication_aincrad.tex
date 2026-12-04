@@ -1,0 +1,115 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+\usepackage{fancyvrb}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « Aincrad's Hidden Floors » \\ \large Notre résolution (Groupe 5, partie VCOD)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a compris du sujet}
+
+Aincrad's Hidden Floors est un CTF web sur le thème Sword Art Online : on grimpe les étages d'un donjon, et chaque étage franchi livre le mot de passe du suivant. Le jeu expose une API web (réponses JSON) et deux bases de données (une relationnelle, une graphe). Deux étages de trois niveaux chacun. Résultat : \textbf{tous les étages franchis, sortie de l'Aincrad}.
+
+\section{Étage 1 : Le Tutoriel}
+
+\subsection*{Niveau 1 - L'Inventaire (faille IDOR)}
+
+On interroge \texttt{/api/e1/moi}, qui renvoie notre identifiant (id 4) et l'adresse de notre inventaire : \texttt{/api/e1/inventaire?id=4}. Le serveur ne vérifie pas à qui appartient l'inventaire demandé : en changeant l'\texttt{id}, on lit les inventaires des autres joueurs. Celui de l'id 1, « Cesar » (rôle admin), contient la « Clé du Grimoire » avec le champ \texttt{cle\_grimoire: 11}.
+
+Réponse : \textbf{11}.
+
+\subsection*{Niveau 2 - Le Grimoire codé (chiffre de César)}
+
+Le grimoire est chiffré par un simple décalage de l'alphabet, de la valeur trouvée au niveau 1 (11, cohérent avec l'admin « Cesar »). On déchiffre le fichier en décalant chaque lettre de 11 positions en arrière. Le texte clair donne le nom du gardien.
+
+Réponse : \textbf{Roi Kobold Grimfang}.
+
+\subsection*{Niveau 3 - La faiblesse du Boss (SQL)}
+
+La base contient trois tables : \texttt{Joueurs}, \texttt{Attaques} (joueur, arme, élément, dégâts) et \texttt{Faiblesses\_Monstres}. On interroge via une console SQL.
+
+Piège : il existe de nombreuses variantes de Grimfang. Le gardien exact est « Roi Kobold Grimfang », qui craint l'élément \textbf{Glace} (et non « Eau », qui correspond à d'autres variantes). Parmi les attaques d'élément Glace dépassant 90 dégâts, une seule arme apparaît.
+
+\begin{Verbatim}[fontsize=\small]
+SELECT arme, COUNT(*), MAX(degats)
+FROM Attaques
+WHERE element = 'Glace' AND degats > 90
+GROUP BY arme;
+\end{Verbatim}
+
+Résultat unique : \textbf{Croc\_de\_Givre}.
+
+\section{Étage 2 : Le Labyrinthe des Golems}
+
+\subsection*{Niveau 1 - Les Coffres scellés (versioning d'API)}
+
+L'API de l'étage est en \texttt{/api/e2/...}. \texttt{/api/e2/aide} documente la v2 et mentionne qu'une v1 est obsolète et non documentée. Le coffre du Gardien (\texttt{/api/e2/coffres/3}) est verrouillé en v2 (erreur 403), mais la v1 oubliée l'expose encore : \texttt{/api/e2/v1/coffres/3}.
+
+Ce coffre contient un Sceau du Labyrinthe (code \texttt{ABYSSE}, la réponse) et un Parchemin : le second grimoire est chiffré avec le chiffre de Vigenère, et sa clé est le nom de l'arme du premier étage en majuscules sans le symbole \texttt{\_}, soit \texttt{CROCDEGIVRE}.
+
+Réponse : \textbf{ABYSSE}.
+
+\subsection*{Niveau 2 - Le second Grimoire (chiffre de Vigenère)}
+
+Le second grimoire est chiffré par un chiffre de Vigenère dont la clé est \texttt{CROCDEGIVRE}. Les espaces et la ponctuation ne consomment aucune lettre de la clé. On déchiffre le fichier : le texte donne le nom du gardien du Labyrinthe et précise que ses archives sont un graphe.
+
+Réponse : \textbf{Golem Morvath}.
+
+\subsection*{Niveau 3 - La dernière faiblesse (Neo4j / Cypher)}
+
+Les archives sont une base graphe Neo4j, interrogée en Cypher. Modèle :
+
+\begin{Verbatim}[fontsize=\small]
+(Joueur)-[:A_LANCE]->(Attaque)-[:AVEC]->(Arme)-[:DE_ELEMENT]->(Element)
+(Attaque)-[:CONTRE]->(Monstre)-[:CRAINT]->(Element)
+\end{Verbatim}
+
+Parmi les éléments que craint Morvath (Foudre et Lumiere), une seule arme l'a vraiment blessé : celle maniée contre lui par au moins trois aventuriers différents. Les autres l'ont frappé souvent, mais toujours par les mêmes mains.
+
+\begin{Verbatim}[fontsize=\small]
+MATCH (j:Joueur)-[:A_LANCE]->(a:Attaque)-[:AVEC]->(w:Arme)-[:DE_ELEMENT]->(e:Element),
+      (a)-[:CONTRE]->(m:Monstre {nom:'Golem Morvath'}),
+      (m)-[:CRAINT]->(e)
+RETURN w.nom AS arme, count(DISTINCT j) AS nb_joueurs
+ORDER BY nb_joueurs DESC;
+\end{Verbatim}
+
+Résultat : \texttt{Lance\_Aurore} (3 aventuriers distincts), \texttt{Epee\_Solaire} (2), \texttt{Marteau\_Orage} (1). Une seule arme atteint trois aventuriers différents.
+
+Réponse : \textbf{Lance\_Aurore}.
+
+\section{Le résultat}
+
+Les deux étages et leurs six niveaux sont franchis : on s'échappe de l'Aincrad.
+
+\begin{center}
+\begin{tabular}{cl}
+\hline
+Niveau & Technique \\
+\hline
+1.1 & Faille IDOR (contrôle d'accès cassé sur une API) \\
+1.2 & Chiffre de César \\
+1.3 & SQL (jointures, agrégation, piège sur le nom exact du monstre) \\
+2.1 & Versioning d'API (une v1 obsolète contourne la v2) \\
+2.2 & Chiffre de Vigenère \\
+2.3 & Base graphe Neo4j / Cypher (parcours de relations, comptage distinct) \\
+\hline
+\end{tabular}
+\end{center}
+
+Le fil rouge du jeu est bien conçu : le butin d'un niveau sert de clé au suivant (la clé 11 déchiffre le grimoire, l'arme Croc\_de\_Givre devient la clé Vigenère CROCDEGIVRE), et chaque base de données demande de bien lire l'énoncé pour éviter les pièges.
+
+\end{document}

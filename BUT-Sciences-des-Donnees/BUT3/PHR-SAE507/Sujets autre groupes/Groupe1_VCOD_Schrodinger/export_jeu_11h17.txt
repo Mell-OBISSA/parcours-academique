@@ -1,0 +1,45 @@
+Jeu de la Boîte - export du 19/11/2026 11:17
+
+=== Niveau 1 ===
+Boîte A (20 ouvertures) : 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19
+Réponse du joueur : À chaque ouverture, le nombre augmente de 1. C'est une suite arithmétique de premier terme 0 et de raison 1.
+
+=== Niveau 2 ===
+Boîte A (19 ouvertures) : 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0
+Réponse du joueur : Les valeurs alternent entre 0 et 1 à chaque ouverture. Le cycle se répète toutes les deux ouvertures.
+
+=== Niveau 3 ===
+Boîte A (7 ouvertures) : 0, 3, 6, 9, 12, 15, 18
+Réponse du joueur : À chaque ouverture, le nombre augmente de 3. C'est une suite arithmétique de raison 3.
+
+=== Niveau 4 ===
+Boîte A (12 ouvertures) : 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048
+Réponse du joueur : Chaque nouvelle valeur est égale à la précédente multipliée par 2. C'est une suite géométrique de raison 2.
+
+=== Niveau 5 ===
+Boîte A (12 ouvertures) : 1.0, 1.5, 2.25, 3.375, 5.0625, 7.59375, 11.390625, 17.0859375, 25.62890625, 38.443359375, 57.6650390625, 86.49755859375
+Réponse du joueur : Chaque nouvelle valeur est égale à la précédente multipliée par 1,5. C'est une suite géométrique de raison 1,5.
+
+=== Niveau 6 ===
+Boîte A (7 ouvertures) : 0, 1, 3, 6, 10, 15, 21
+Réponse du joueur : Les valeurs suivent la suite des nombres triangulaires : à chaque ouverture, on ajoute un entier consécutif, en commençant par 1.
+
+=== Niveau 7 ===
+Boîte A (9 ouvertures) : 1, 1, 2, 3, 5, 8, 13, 21, 34
+Réponse du joueur : Les valeurs suivent la suite de Fibonacci : chaque nouveau terme est la somme des deux termes précédents, avec 1 et 1 comme valeurs initiales.
+
+=== Niveau 8 ===
+Boîte A (8 ouvertures) : 5, 8, 8, 7, 1, 4, 8, 9
+Réponse du joueur : Chaque ouverture génère un entier aléatoire compris entre 0 et 9 inclus, suivant une loi uniforme discrète.
+
+=== Niveau 9 ===
+Boîte A (9 ouvertures) : 5, 4, 5, 5, 3, 3, 2, 4, 6
+Réponse du joueur : Les valeurs suivent une loi binomiale de paramètres n = 9 et p = 0,55. Chaque résultat compte le nombre de succès parmi 9 essais indépendants.
+
+=== Niveau 10 ===
+Boîte A (9 ouvertures) : 0.86, 2.69, 0.9, 0.65, 0.16, 0.93, 0.41, 3.73, 0.33
+Réponse du joueur : Les valeurs suivent une loi exponentielle de paramètre lambda = 0,5. Les résultats sont des nombres positifs aléatoires.
+
+=== Niveau 11 ===
+Boîte A (11 ouvertures) : 4, 0, 0, 0, 1, 0, 0, 1, 0, 0, 3
+Réponse du joueur : Les valeurs suivent une loi de Poisson de paramètre lambda = 0,5. Les résultats sont des entiers positifs ou nuls.

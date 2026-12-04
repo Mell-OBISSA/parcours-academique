@@ -1,0 +1,101 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge PHR \\ \large La Guerre des Bots : qui manipule le débat ?}
+\author{Mell, Oussama, Remède \\ SAÉ 5-07 PHR, BUT3 Sciences des Données, IUT d'Aurillac}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section{Présentation du projet}
+
+Notre challenge est un exercice d'analyse de données. À l'approche d'une élection fictive à Aurillac, un hashtag devient viral. Une partie de l'activité vient d'une campagne de comptes automatisés, les bots, qui publient en masse pour gonfler le débat. Le reste vient de vrais internautes, dont certains très actifs.
+
+Le groupe qui résout doit séparer les bots des vrais utilisateurs, puis retrouver un code au format \texttt{PHR\{...\}} caché dans le profil du compte qui coordonne la campagne. L'objectif pédagogique est de montrer qu'un seul indicateur ne suffit jamais, et qu'il faut croiser plusieurs signaux avant d'accuser un compte.
+
+\section{Le scénario}
+
+Le hashtag fictif est \texttt{\#AurillacMerite2026}. Les publications s'étalent sur un mois, du 1 au 30 mai 2026. Trois familles de comptes coexistent :
+
+\begin{enumerate}
+  \item douze bots coordonnés, qui forment la campagne à démasquer ;
+  \item trois humains très actifs, qui publient beaucoup mais restent des humains. Ils forment le piège du challenge ;
+  \item environ quarante-cinq humains normaux, qui constituent le bruit de fond.
+\end{enumerate}
+
+\section{Les données et leur génération}
+
+Les données ne sont pas prises sur un vrai réseau social. Nous les avons fabriquées nous-mêmes avec un script Python, \texttt{outils/generer\_donnees.py}. Le script utilise une graine aléatoire fixée à 2026, donc il produit toujours exactement les mêmes fichiers. On peut le relancer et retrouver les deux CSV à l'identique.
+
+Le script produit deux fichiers dans le dossier \texttt{donnees/} :
+
+\begin{itemize}[nosep]
+  \item \texttt{comptes.csv} : une ligne par compte, avec l'identifiant, le pseudo, la date de création, le nombre d'abonnés, le nombre d'abonnements et la bio ;
+  \item \texttt{posts.csv} : une ligne par publication, avec l'identifiant, le compte auteur, la date et l'heure, le texte, les likes, les commentaires et les hashtags.
+\end{itemize}
+
+Les étapes de la génération sont les suivantes :
+
+\begin{enumerate}
+  \item \textbf{Les bots.} Ils sont créés sur deux jours seulement, à la mi-avril, soit une création en rafale. Chacun publie à une cadence presque fixe, de jour comme de nuit, ce qui crée une activité nocturne entre une heure et six heures du matin. Leurs textes sont tirés d'un petit nombre de modèles, donc ils se répètent beaucoup. Ils suivent énormément de comptes mais ont très peu d'abonnés.
+  \item \textbf{Les rafales coordonnées.} Douze fois dans le mois, tous les bots publient le même type de message en moins d'une minute. À chaque fois, un compte meneur publie en premier.
+  \item \textbf{Les humains très actifs.} Ils publient beaucoup, autant que certains bots, mais seulement en journée. Leurs intervalles entre posts sont irréguliers, leur vocabulaire est varié et ils ont un vrai réseau d'abonnés.
+  \item \textbf{Les humains normaux.} Ils publient peu, en journée, avec des textes variés.
+  \item \textbf{Le code caché.} Le code \texttt{PHR\{...\}} est encodé en base64 et placé dans la bio du compte meneur. Un code trompeur est placé dans la bio d'un des humains très actifs, pour piéger ceux qui prennent le premier code venu.
+\end{enumerate}
+
+Au total, le jeu de données contient environ soixante comptes et quatre mille six cents publications.
+
+\section{Comment le challenge se résout}
+
+La résolution repose sur le croisement de plusieurs indicateurs calculés pour chaque compte :
+
+\begin{itemize}[nosep]
+  \item la part des publications faites la nuit ;
+  \item la régularité des intervalles entre deux posts ;
+  \item le taux de textes identiques ;
+  \item le rapport entre abonnements et abonnés ;
+  \item la date de création.
+\end{itemize}
+
+Les bots se distinguent sur tous ces points à la fois. Les humains très actifs ne se distinguent que sur le volume. En repérant ensuite les rafales et le compte qui publie en premier, on identifie le meneur, puis on décode sa bio pour obtenir le code.
+
+\section{Le piège}
+
+Le piège est le volume. Les humains très actifs publient autant que les bots. Si on classe les comptes uniquement par nombre de publications, on accuse ces humains à tort. C'est la leçon centrale du challenge : publier souvent ne prouve pas qu'un compte est un bot.
+
+\section{Le renforcement}
+
+Du point de vue d'une plateforme, plusieurs mesures limitent ce genre de campagne :
+
+\begin{enumerate}[nosep]
+  \item combiner plusieurs signaux plutôt qu'un seul critère ;
+  \item détecter la coordination, c'est-à-dire les comptes qui publient les mêmes contenus aux mêmes instants ;
+  \item limiter les abus avec des quotas, un CAPTCHA et une vérification à la création de compte ;
+  \item rester prudent sur les faux positifs et prévoir une relecture humaine, car un internaute très actif n'est pas un bot.
+\end{enumerate}
+
+\section{Organisation des fichiers}
+
+\begin{itemize}[nosep]
+  \item \texttt{INSTRUCTIONS.md} : le sujet transmis aux camarades.
+  \item \texttt{donnees/} : les deux fichiers CSV à analyser.
+  \item \texttt{SOLUCE.md} : la solution détaillée.
+  \item \texttt{outils/generer\_donnees.py} : le script qui fabrique les données.
+  \item \texttt{outils/demo\_resolution.py} : le script qui déroule la résolution.
+  \item \texttt{solution\_figures/} : les graphiques de la solution.
+\end{itemize}
+
+Les fichiers de solution ne sont pas transmis aux camarades. Ils ne reçoivent que \texttt{INSTRUCTIONS.md} et le dossier \texttt{donnees/}.
+
+\end{document}

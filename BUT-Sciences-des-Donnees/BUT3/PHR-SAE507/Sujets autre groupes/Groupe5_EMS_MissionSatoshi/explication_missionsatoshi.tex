@@ -1,0 +1,54 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{enumitem}
+\usepackage{array}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\title{Challenge « Mission Satoshi » \\ \large Notre résolution en cours (Groupe 5, partie EMS)}
+\author{Mell Florda OBISSA, Ndeye Yacine DIBA, Erwan-Nelson FOTSO KWAYEP, Donny Duval Noe Mugisha,\\
+Faste Remede MOUANIA-MAFOUKOU, Oussama LAIFI}
+\date{SAÉ 5-07 PHR (Pentest, Hacking éthique et Renforcement) \\ BUT3 Sciences des Données \\ IUT d'Aurillac}
+
+\begin{document}
+
+\maketitle
+
+\section{Ce qu'on a compris du sujet}
+
+Mission Satoshi est un escape game multijoueur conçu comme un RPG rétro. Par équipe de 3 à 6, il faut récupérer le plus vite possible les douze mots d'une seed phrase Bitcoin, verrouillés par six missions techniques réparties dans le « Village Satoshi » (bases de données, statistiques, algorithmique).
+
+Ce document couvre les deux premières missions (rôle analyste réseau), qui donnent les \textbf{quatre premiers mots} de la seed phrase. Les missions suivantes restent à faire.
+
+\section{Mission 1.1 : Neo4j (le réseau logistique)}
+
+On exploite le fichier \texttt{mario\_network.cypher}, qui décrit le réseau logistique du Royaume sous forme de graphe (Neo4j). À partir du mémo de la Princesse, on identifie les conditions de filtrage : les routes longues menant à \texttt{Bowser\_Castle} et le nombre de pièces récoltées. En interrogeant le graphe avec Cypher, on identifie le personnage recherché et la couleur du tuyau qu'il empruntait le plus souvent.
+
+Mots obtenus : \textbf{waluigi} et \textbf{noir}.
+
+\section{Mission 1.2 : Douanes (le convoi suspect)}
+
+On analyse le fichier \texttt{douanes.csv} en réutilisant les résultats de la première mission pour cibler les convois. On filtre selon le personnage (\texttt{waluigi}) et le tuyau (\texttt{noir}), puis on décode les notes des inspecteurs avec Python et la méthode Base64. Cela isole un convoi suspect et fournit les deux mots suivants.
+
+Mots obtenus : \textbf{champignon} et \textbf{orbit}.
+
+\section{Bilan d'étape}
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Mission & Technique & Mots \\
+\hline
+1.1 Neo4j   & Graphe (Cypher), filtres routes et pièces      & \texttt{waluigi}, \texttt{noir} \\
+1.2 Douanes & Pandas / filtrage CSV + Base64 (Python)        & \texttt{champignon}, \texttt{orbit} \\
+\hline
+\end{tabular}
+\end{center}
+
+Quatre des douze mots de la seed phrase sont obtenus : \texttt{waluigi}, \texttt{noir}, \texttt{champignon}, \texttt{orbit}. Les missions suivantes, qui débloquent les huit mots restants, sont à poursuivre en équipe.
+
+\end{document}

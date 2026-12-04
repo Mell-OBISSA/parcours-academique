@@ -1,0 +1,45 @@
+Jeu de la Boîte - export du 19/11/2026 11:22
+
+=== Niveau 1 ===
+Boîte A (21 ouvertures) : 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20
+Réponse du joueur : Le nombre augmente de 1 à chaque ouverture de la boîte, en partant de 0.
+
+=== Niveau 2 ===
+Boîte A (10 ouvertures) : 0, 1, 0, 1, 0, 1, 0, 1, 0, 1
+Réponse du joueur : les nombres alternes entre 0 et 1 à chaque ouverture de la boite
+
+=== Niveau 3 ===
+Boîte A (8 ouvertures) : 0, 3, 6, 9, 12, 15, 18, 21
+Réponse du joueur : Le nombre augmente de 3 à chaque ouverture de la boîte, en partant de 0
+
+=== Niveau 4 ===
+Boîte A (6 ouvertures) : 1, 2, 4, 8, 16, 32
+Réponse du joueur : Les nombres augmentent de fois 2, partant de 1.
+
+=== Niveau 5 ===
+Boîte A (9 ouvertures) : 1.0, 1.5, 2.25, 3.375, 5.0625, 7.59375, 11.390625, 17.0859375, 25.62890625
+Réponse du joueur : Chaque nombre est multiplié à 1,5 pour trouver le suivant, partant de 1.
+
+=== Niveau 6 ===
+Boîte A (15 ouvertures) : 0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 78, 91, 105
+Réponse du joueur : Les valeurs suivent la suite des nombres triangulaires à chaque ouverture de la boite
+
+=== Niveau 7 ===
+Boîte A (9 ouvertures) : 1, 1, 2, 3, 5, 8, 13, 21, 34
+Réponse du joueur : les valeurs suivent la suite de Fibonacci
+
+=== Niveau 8 ===
+Boîte A (10 ouvertures) : 7, 8, 0, 7, 8, 3, 0, 9, 9, 9
+Réponse du joueur : Chaque ouverture génère un entier aléatoire compris entre 0 et 9 inclus, suivant une loi uniforme discrète.
+
+=== Niveau 9 ===
+Boîte A (10 ouvertures) : 7, 7, 7, 3, 5, 3, 7, 5, 5, 4
+Réponse du joueur : Les valeurs suivent une loi binomiale de parametres n = 9 et p = 0,55; chaque résultat compte le nombre de succès parmi 9 essais indépendants.
+
+=== Niveau 10 ===
+Boîte A (4 ouvertures) : 2.53, 0.39, 0.24, 2.79
+Réponse du joueur : Les valeurs suivent une loi exponentielle de paramètre lambda= 0,5. Les résultats sont des nombres positifs aléatoires.
+
+=== Niveau 11 ===
+Boîte A (13 ouvertures) : 0, 0, 0, 2, 1, 1, 0, 1, 0, 1, 0, 0, 0
+Réponse du joueur : Les valeurs suivent une loi de poisson de parametre lambda = 0,5. Les résultats sont des entiers positifs ou nuls.
