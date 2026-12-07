@@ -4,7 +4,7 @@ Partie 1 du TD1 (GameScope), données de l'API SteamSpy : `https://steamspy.com/
 
 ## Ce que renvoie l'API
 
-Avant de choisir les graphiques, j'ai appelé l'API pour voir le format réel des données. Exemple d'une ligne renvoyée par `request=top100in2weeks` :
+Avant de choisir les graphiques, j'ai appelé l'API pour voir le format réel des données. Exemple d'une ligne renvoyée par `request=top100in2weeks` le 9 novembre 2026 :
 
 ```json
 {
@@ -29,8 +29,8 @@ Quelques points à retenir sur ces champs :
 |---|---|---|
 | `owners` | nombre estimé de propriétaires | fourchette au format texte, à convertir (milieu de la fourchette par exemple) |
 | `ccu` | pic de joueurs connectés en même temps la veille | représente les joueurs actifs |
-| `positive`, `negative` | nombre d'avis positifs et négatifs | `userscore` vaut toujours 0, donc on calcule `positive / (positive + negative)` |
-| `average_forever` | temps de jeu moyen en minutes | vaut 0 pour les 100 jeux du top |
+| `positive`, `negative` | nombre d'avis positifs et négatifs | `userscore` n'est pas toujours rempli (0 pour tous les jeux le 9 novembre), donc on calcule `positive / (positive + negative)` |
+| `average_forever` | temps de jeu moyen en minutes | valait 0 pour les 100 jeux le 9 novembre, de nouveau rempli le 7 décembre |
 | `price` | prix en centimes, au format texte | `"4499"` correspond à 44,99 $ |
 | `genre` | genres du jeu | présent uniquement avec `appdetails`, donc un appel par jeu |
 
@@ -84,7 +84,7 @@ Données : average_forever en X, pourcentage d'avis positifs en Y
 Graphique : nuage de points (les jeux intéressants sont en haut à droite)
 ```
 
-Problème : `average_forever` vaut 0 pour tous les jeux que j'ai testés. On ne peut donc pas répondre à cette question avec SteamSpy en l'état. Plutôt que d'afficher un graphique où tous les points sont à 0, je prévois un message "donnée indisponible" et je le signale au client (CM, partie sur la compréhension des données).
+Point d'attention : lors de mes premiers tests, le 9 novembre 2026, `average_forever` valait 0 pour tous les jeux et la question ne pouvait pas être traitée. Le 7 décembre, la donnée était de nouveau remplie. Le dashboard doit donc gérer les deux cas : le nuage de points quand la donnée existe, un message "donnée indisponible" sinon, plutôt qu'un graphique où tous les points sont à 0 (CM, partie sur la compréhension des données).
 
 ## Question 2 : indicateurs complémentaires
 
@@ -112,4 +112,4 @@ Problème : `average_forever` vaut 0 pour tous les jeux que j'ai testés. On ne 
 | Genres les plus représentés | comparaison | barres | nombre de jeux par genre |
 | Jeux qui mobilisent le plus | comparaison | barres horizontales | `ccu` |
 | Lien propriétaires / joueurs | relation | nuage de points (log) | `owners`, `ccu` |
-| Temps de jeu / appréciation | relation | nuage de points | `average_forever` (vide), % positifs |
+| Temps de jeu / appréciation | relation | nuage de points | `average_forever` (pas toujours rempli), % positifs |

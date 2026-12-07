@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GameScope - marché Steam</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="entete">
+    <div>
+      <h1>GameScope : tendances du marché Steam</h1>
+      <p class="sous-titre">
+        Source : SteamSpy. Données estimées à partir d'échantillons, moins fiables pour les jeux récents.
+        <span id="date-maj"></span>
+      </p>
+    </div>
+    <button id="actualiser" type="button">Actualiser</button>
+  </header>
+
+  <div id="bandeau" class="bandeau" hidden></div>
+
+  <div class="page">
+    <main>
+      <section class="kpis" data-bloc="kpis">
+        <div class="etat"></div>
+        <div class="contenu">
+          <div class="kpi"><span class="valeur" id="kpi-joueurs">-</span><span class="libelle">joueurs simultanés (pic d'hier, liste affichée)</span></div>
+          <div class="kpi"><span class="valeur" id="kpi-plus-joue">-</span><span class="libelle" id="kpi-plus-joue-detail">jeu le plus joué</span></div>
+          <div class="kpi"><span class="valeur" id="kpi-avis">-</span><span class="libelle">d'avis positifs (sur l'ensemble des avis)</span></div>
+          <div class="kpi"><span class="valeur" id="kpi-gratuits">-</span><span class="libelle">de jeux gratuits</span></div>
+        </div>
+      </section>
+
+      <div class="ligne">
+        <section class="bloc" data-bloc="communaute">
+          <h2>Q1. Plus grandes communautés</h2>
+          <p class="aide">Propriétaires estimés (milieu de la fourchette SteamSpy), liste "top 100 propriétaires".</p>
+          <div class="etat"></div>
+          <div class="contenu graphique haut"><canvas id="graph-communaute"></canvas></div>
+        </section>
+
+        <section class="bloc" data-bloc="mobilisation">
+          <h2>Q3. Jeux qui mobilisent le plus</h2>
+          <p class="aide">Pic de joueurs connectés en même temps hier, liste "top 100 des 2 dernières semaines".</p>
+          <div class="etat"></div>
+          <div class="contenu graphique haut"><canvas id="graph-mobilisation"></canvas></div>
+        </section>
+      </div>
+
+      <div class="ligne">
+        <section class="bloc" data-bloc="relation">
+          <h2>Q4. Propriétaires et joueurs actifs</h2>
+          <p class="aide">Un point par jeu, axes en échelle logarithmique. Les colonnes de points viennent des tranches de propriétaires de SteamSpy.</p>
+          <div class="etat"></div>
+          <div class="contenu graphique"><canvas id="graph-relation"></canvas></div>
+        </section>
+
+        <section class="bloc" data-bloc="genres">
+          <h2>Q2. Genres les plus représentés</h2>
+          <p class="aide">Nombre de jeux suivis par SteamSpy dans chaque genre. Un jeu peut appartenir à plusieurs genres.</p>
+          <div class="etat"></div>
+          <div class="contenu graphique"><canvas id="graph-genres"></canvas></div>
+        </section>
+      </div>
+
+      <section class="bloc" data-bloc="temps">
+        <h2>Q5. Temps de jeu et appréciation</h2>
+        <p class="aide">Temps de jeu moyen depuis la sortie (échelle logarithmique) et pourcentage d'avis positifs. Les jeux intéressants sont en haut à droite.</p>
+        <div class="etat"></div>
+        <div class="contenu graphique"><canvas id="graph-temps"></canvas></div>
+      </section>
+
+      <section class="bloc" data-bloc="detail">
+        <h2>Détail des jeux</h2>
+        <div class="etat"></div>
+        <div class="contenu">
+          <div class="tableau-conteneur">
+            <table>
+              <thead>
+                <tr>
+                  <th data-tri="nom">Jeu</th>
+                  <th data-tri="editeur">Éditeur</th>
+                  <th data-tri="proprietaires">Propriétaires</th>
+                  <th data-tri="joueursSimultanes">Joueurs simult.</th>
+                  <th data-tri="pctPositif">Avis positifs</th>
+                  <th data-tri="tempsMoyenHeures">Temps moyen</th>
+                  <th data-tri="prix">Prix</th>
+                  <th data-tri="remise">Promo</th>
+                </tr>
+              </thead>
+              <tbody id="corps-tableau"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <button type="button" id="page-prec">Précédent</button>
+            <span id="page-info"></span>
+            <button type="button" id="page-suiv">Suivant</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="filtres">
+      <h2>Filtres</h2>
+      <label>Liste de jeux
+        <select id="filtre-liste">
+          <option value="recents">Top 100 (2 dernières semaines)</option>
+          <option value="proprietaires">Top 100 (propriétaires)</option>
+        </select>
+      </label>
+      <label>Nombre affiché (Q1, Q3)
+        <select id="filtre-nombre">
+          <option value="10">Top 10</option>
+          <option value="15">Top 15</option>
+          <option value="25">Top 25</option>
+        </select>
+      </label>
+      <label>Modèle
+        <select id="filtre-modele">
+          <option value="tous">Tous</option>
+          <option value="gratuits">Gratuits</option>
+          <option value="payants">Payants</option>
+        </select>
+      </label>
+      <label>Rechercher un jeu (tableau)
+        <input type="search" id="filtre-recherche" placeholder="Nom du jeu">
+      </label>
+      <p class="note">Les filtres travaillent sur les données déjà chargées, sans nouvel appel à l'API.</p>
+    </aside>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

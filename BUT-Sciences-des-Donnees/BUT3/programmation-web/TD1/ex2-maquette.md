@@ -49,7 +49,7 @@ Deux graphiques en barres horizontales côte à côte : à gauche les jeux les p
 
 **5. Question 5**
 
-Le temps de jeu n'est pas disponible dans l'API. À la place du graphique, j'affiche un message qui l'explique. La zone reste prévue au cas où la donnée revient.
+Au moment de la maquette, le temps de jeu valait 0 pour tous les jeux dans l'API. La maquette montre donc le message prévu dans ce cas. Quand la donnée est fournie, la zone affiche le nuage de points (voir l'exercice 4).
 
 **6. Tableau détaillé**
 
@@ -78,6 +78,6 @@ Chaque bloc doit gérer quatre cas en plus de l'affichage normal :
 | 2 | indicateurs clés | synthèse | cartes |
 | 3 | communauté, joueurs actifs | Q1, Q3 | barres horizontales |
 | 4 | propriétaires / joueurs, genres | Q4, Q2 | nuage de points log, barres |
-| 5 | temps de jeu / appréciation | Q5 | message "donnée indisponible" |
+| 5 | temps de jeu / appréciation | Q5 | nuage de points, ou message "donnée indisponible" si la donnée manque |
 | 6 | détail | exploration | tableau triable et paginé |
 | 7 | filtres | exploration | listes déroulantes, recherche |

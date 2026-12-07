@@ -66,7 +66,7 @@ Ces projets feront l'objet d'une présentation dédiée (code et livrables netto
 Année de spécialisation, en cours.
 
 - `BUT3/PHR-SAE507/` : SAE 5-07 Pentest, Hacking éthique et Renforcement. Conception d'un challenge (La Guerre des Bots, détection de comptes automatisés) et résolution des challenges des cinq autres groupes : cryptographie (RSA, Vigenère, XOR, AES), injection SQL, bases graphe Neo4j, forensic, stéganographie, analyse de données.
-- `BUT3/programmation-web/` : conception de tableaux de bord web à partir d'API (TD GameScope sur le marché Steam : choix des visualisations, maquette, développement en cours).
+- `BUT3/programmation-web/` : conception de tableaux de bord web à partir d'API (TD GameScope sur le marché Steam : choix des visualisations, maquette, comparaison de bibliothèques, dashboard développé en JavaScript avec un serveur Python).
 - Autres modules : bases de données NoSQL (MongoDB), data mining, développement logiciel.
 
 ## Note
