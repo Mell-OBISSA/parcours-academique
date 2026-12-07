@@ -14,7 +14,7 @@ Chaque dossier contient un README (ce que j'ai fait, le but, l'intérêt en entr
 
 - BUT1 : [création de reporting](BUT1/creation-reporting/), [conception de base de données](BUT1/conception-base-donnees/), [analyse d'enquête](BUT1/analyse-enquete/), [estimation par sondage](BUT1/estimation-sondage/), [sécurité des données](BUT1/securite-donnees/).
 - BUT2 : [entrepôt de données et ETL Talend](BUT2/entrepot-donnees-talend/), [séries chronologiques (R)](BUT2/series-chronologiques-r/), [collecte web (Python)](BUT2/collecte-donnees-web/), [analyse de séquences ADN (R)](BUT2/analyse-sequences-adn/), [programmation objet (Java)](BUT2/programmation-objet-java/), [classification](BUT2/classification-automatique/), [conformité réglementaire](BUT2/conformite-reglementaire/), [valorisation et vulgarisation](BUT2/valorisation-vulgarisation/), [projet croisé EMS/VCOD](BUT2/projet-croise-ems-vcod/), [cryptographie et réseaux](BUT2/cryptographie-reseaux/).
-- BUT3 : [PHR-SAE507, pentest](BUT3/PHR-SAE507/).
+- BUT3 : [PHR-SAE507, pentest](BUT3/PHR-SAE507/), [programmation web](BUT3/programmation-web/).
 
 ## BUT1 (2024-2025)
 
@@ -66,7 +66,8 @@ Ces projets feront l'objet d'une présentation dédiée (code et livrables netto
 Année de spécialisation, en cours.
 
 - `BUT3/PHR-SAE507/` : SAE 5-07 Pentest, Hacking éthique et Renforcement. Conception d'un challenge (La Guerre des Bots, détection de comptes automatisés) et résolution des challenges des cinq autres groupes : cryptographie (RSA, Vigenère, XOR, AES), injection SQL, bases graphe Neo4j, forensic, stéganographie, analyse de données.
-- Autres modules : bases de données NoSQL (MongoDB), programmation web, data mining, développement logiciel.
+- `BUT3/programmation-web/` : conception de tableaux de bord web à partir d'API (TD GameScope sur le marché Steam : choix des visualisations, maquette, développement en cours).
+- Autres modules : bases de données NoSQL (MongoDB), data mining, développement logiciel.
 
 ## Note
 
