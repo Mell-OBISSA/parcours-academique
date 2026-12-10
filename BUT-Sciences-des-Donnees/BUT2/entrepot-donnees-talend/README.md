@@ -19,7 +19,7 @@ SQL, Talend Open Studio (ETL), modélisation de données (MCD, schéma en étoil
 
 ## Intérêt en entreprise
 
-C'est exactement la brique de base d'un système décisionnel. Toute organisation qui veut suivre son activité (ventes, ressources humaines, qualité, suivi de dossiers) a besoin de centraliser ses données dans un entrepôt alimenté automatiquement. Je réutilise directement ces compétences dans mon alternance, où je construis et administre une chaîne complète source vers entrepôt vers tableaux de bord.
+C'est exactement la brique de base d'un système décisionnel. Toute organisation qui veut suivre son activité (ventes, ressources humaines, qualité, suivi de dossiers) a besoin de centraliser ses données dans un entrepôt alimenté automatiquement. Je réutilise directement ces compétences dans mon alternance, où j'administre et fais évoluer une chaîne complète source vers entrepôt vers tableaux de bord.
 
 ## Contenu publié
 
