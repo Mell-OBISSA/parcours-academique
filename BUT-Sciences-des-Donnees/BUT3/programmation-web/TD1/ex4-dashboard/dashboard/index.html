@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameScope - marché Steam</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>GameScope : tendances du marché Steam</h1>
+  <p>Source : SteamSpy (http://localhost:8000). Données estimées à partir d'échantillons, moins fiables pour les jeux récents. <span id="pop-date"></span></p>
+  <button id="actualiser">Actualiser les données</button>
+</header>
+
+<main>
+    <div class="bandeau cache" id="pop-bandeau"></div>
+
+    <div class="filtres">
+      <label>Liste de jeux
+        <select id="pop-filtre-liste">
+          <option value="recents">Top 100 des 2 dernières semaines</option>
+          <option value="proprietaires">Top 100 en propriétaires</option>
+        </select>
+      </label>
+      <label>Nombre affiché (Q1, Q3)
+        <select id="pop-filtre-nombre">
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="25">25</option>
+        </select>
+      </label>
+      <label>Modèle
+        <select id="pop-filtre-modele">
+          <option value="tous">Tous</option>
+          <option value="gratuits">Gratuits</option>
+          <option value="payants">Payants</option>
+        </select>
+      </label>
+      <p class="aide">Les filtres utilisent les données déjà chargées, sans nouvel appel à l'API.</p>
+    </div>
+
+    <div class="etat" id="pop-etat-kpis"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="valeur" id="pop-kpi-joueurs">-</div><div class="libelle">joueurs connectés en même temps (pic d'hier, liste affichée)</div></div>
+      <div class="kpi"><div class="valeur" id="pop-kpi-plus-joue">-</div><div class="libelle" id="pop-kpi-plus-joue-detail">jeu le plus joué</div></div>
+      <div class="kpi"><div class="valeur" id="pop-kpi-avis">-</div><div class="libelle">d'avis positifs (sur l'ensemble des avis)</div></div>
+      <div class="kpi"><div class="valeur" id="pop-kpi-gratuits">-</div><div class="libelle">de jeux gratuits</div></div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q1. Jeux qui ont la plus grande communauté</h2>
+        <p class="aide">Propriétaires estimés (milieu de la fourchette donnée par SteamSpy), liste « top 100 en propriétaires ».</p>
+        <div class="etat" id="pop-etat-communaute"></div>
+        <canvas id="pop-graph-communaute"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q3. Jeux qui mobilisent le plus de joueurs</h2>
+        <p class="aide">Pic de joueurs connectés en même temps hier, liste « top 100 des 2 dernières semaines ».</p>
+        <div class="etat" id="pop-etat-mobilisation"></div>
+        <canvas id="pop-graph-mobilisation"></canvas>
+      </div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q4. Lien entre propriétaires et joueurs</h2>
+        <p class="aide">Un point par jeu, axes en échelle logarithmique. Les points forment des colonnes car SteamSpy donne les propriétaires par tranches.</p>
+        <div class="etat" id="pop-etat-lien"></div>
+        <canvas id="pop-graph-lien"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q2. Genres les plus représentés</h2>
+        <p class="aide">Nombre de jeux suivis par SteamSpy dans chaque genre. Un jeu peut être dans plusieurs genres.</p>
+        <div class="etat" id="pop-etat-genres"></div>
+        <canvas id="pop-graph-genres"></canvas>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Q5. Temps de jeu et appréciation</h2>
+      <p class="aide">Temps de jeu moyen (échelle logarithmique) et pourcentage d'avis positifs. Les jeux les plus intéressants sont en haut à droite.</p>
+      <div class="etat" id="pop-etat-temps"></div>
+      <canvas id="pop-graph-temps"></canvas>
+    </div>
+
+    <div class="carte">
+      <h2>Détail des jeux</h2>
+      <p>
+        <input type="text" id="pop-recherche" placeholder="Rechercher un jeu">
+        <select id="pop-tri">
+          <option value="joueurs">Trier par joueurs connectés</option>
+          <option value="proprietaires">Trier par propriétaires</option>
+          <option value="pct_positif">Trier par avis positifs</option>
+          <option value="temps_heures">Trier par temps de jeu</option>
+          <option value="prix">Trier par prix</option>
+          <option value="nom">Trier par nom</option>
+        </select>
+      </p>
+      <div class="etat" id="pop-etat-tableau"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Jeu</th><th>Éditeur</th><th>Propriétaires</th><th>Joueurs connectés</th>
+            <th>Avis positifs</th><th>Temps moyen</th><th>Prix</th><th>Promo</th>
+          </tr>
+        </thead>
+        <tbody id="pop-tableau"></tbody>
+      </table>
+      <div class="pagination">
+        <button id="pop-page-prec">Précédent</button>
+        <span id="pop-page-info"></span>
+        <button id="pop-page-suiv">Suivant</button>
+      </div>
+    </div>
+</main>
+
+<!-- scripts classiques (pas de modules) pour que la page marche aussi en double-cliquant dessus -->
+<script src="js/api.js"></script>
+<script src="js/graphiques.js"></script>
+<script src="js/popularite.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

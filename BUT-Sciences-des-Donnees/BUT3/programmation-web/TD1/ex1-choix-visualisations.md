@@ -100,7 +100,7 @@ Point d'attention : lors de mes premiers tests, le 9 novembre 2026, `average_for
 
 ## Notes pour l'exercice 4
 
-- SteamSpy ne renvoie pas l'en-tête `Access-Control-Allow-Origin`. Un `fetch()` lancé directement depuis le navigateur sera bloqué par CORS. Il faudra passer par un petit serveur (Flask ou Node) qui interroge l'API à la place du navigateur.
+- SteamSpy ne renvoie pas l'en-tête `Access-Control-Allow-Origin`. Un `fetch()` lancé directement depuis le navigateur sera bloqué par CORS. Il faudra passer par un petit backend (FastAPI, comme vu en cours) qui interroge l'API à la place du navigateur.
 - L'API limite à environ une requête par seconde (une par minute pour `all`). Le serveur gardera les réponses en cache, ce qui évite aussi les appels inutiles demandés dans l'énoncé.
 - Le dashboard doit afficher la date de récupération et préciser que les chiffres sont des estimations.
 

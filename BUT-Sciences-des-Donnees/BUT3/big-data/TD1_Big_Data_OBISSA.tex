@@ -1,0 +1,103 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlist{itemsep=0.25em}
+
+\begin{document}
+
+\begin{minipage}{0.5\textwidth}
+\includegraphics[height=1.6cm]{logos/logo_uca.png}
+\end{minipage}%
+\begin{minipage}{0.5\textwidth}
+\raggedleft
+\includegraphics[height=1.6cm]{logos/logo_iut.png}
+\end{minipage}
+
+\vspace{0.8cm}
+
+\begin{center}
+{\LARGE\bfseries TD1 : Introduction au Big Data}
+
+\vspace{0.3cm}
+Mell Florda OBISSA \enspace\textbar\enspace BUT3 SD VCOD \enspace\textbar\enspace IUT Clermont Auvergne
+\end{center}
+
+\vspace{0.4cm}
+
+\section*{Exercice 1 : Identifier les V}
+
+\textbf{1. E-commerce (clics, historique d'achats sur 5 ans, avis clients)}
+\begin{itemize}
+  \item \textbf{Volume} : on garde 5 ans d'achats et tous les clics de tous les utilisateurs, ça fait beaucoup de données à stocker.
+  \item \textbf{Vélocité} : les clics arrivent en temps réel, il faut pouvoir les recevoir et les traiter au fur et à mesure.
+  \item \textbf{Variété} : les clics et les achats sont des données structurées alors que les avis sont du texte libre, donc non structurés.
+  \item \textbf{Valeur} : ces données servent par exemple à faire des recommandations ou à mieux connaître les clients.
+\end{itemize}
+
+\textbf{2. Application de navigation GPS}
+\begin{itemize}
+  \item \textbf{Vélocité} : c'est le V principal ici, l'itinéraire doit être recalculé quasiment en temps réel avec le trafic du moment.
+  \item \textbf{Volume} : les positions GPS de tous les utilisateurs remontent en continu.
+  \item \textbf{Valeur} : l'intérêt est direct pour l'utilisateur, qui gagne du temps sur son trajet.
+\end{itemize}
+
+\textbf{3. Hôpital (capteurs, comptes rendus, imagerie)}
+\begin{itemize}
+  \item \textbf{Variété} : les mesures des capteurs sont structurées, les comptes rendus sont du texte et l'imagerie ce sont des images, donc trois formats très différents à réunir dans un même système.
+  \item \textbf{Volume} : l'imagerie médicale prend énormément de place.
+  \item \textbf{Véracité} : on parle de santé, une donnée fausse peut mener à une mauvaise décision pour le patient.
+  \item \textbf{Vélocité} : les capteurs envoient des mesures en continu, il faut pouvoir réagir vite en cas d'alerte.
+\end{itemize}
+
+\textbf{4. Données clients obsolètes ou incohérentes}
+\begin{itemize}
+  \item \textbf{Véracité} : des données incohérentes posent un problème de qualité et de fiabilité, les analyses risquent d'être faussées.
+  \item \textbf{Variabilité} : les données obsolètes viennent du fait que les données évoluent dans le temps (adresse, situation\ldots), ce qui dégrade leur qualité si on ne les met pas à jour.
+\end{itemize}
+
+\textbf{5. Tableau de bord pour la direction}
+\begin{itemize}
+  \item \textbf{Visibilité} : il faut rendre les données lisibles avec des graphiques compréhensibles par des personnes qui ne sont pas data.
+  \item \textbf{Valeur} : le tableau de bord sert à prendre des décisions, c'est là que les données créent un vrai bénéfice pour l'entreprise.
+\end{itemize}
+
+\section*{Exercice 2 : Associer les V à des problèmes techniques}
+
+\begin{enumerate}
+  \item Trop de données pour un serveur unique : \textbf{Volume}.
+  \item Les données arrivent trop vite : \textbf{Vélocité}.
+  \item Formats hétérogènes : \textbf{Variété}.
+  \item Données bruitées ou fausses : \textbf{Véracité}.
+  \item Sens des données variable : \textbf{Variabilité}.
+  \item Résultats incompréhensibles : \textbf{Visibilité}.
+\end{enumerate}
+
+\section*{Exercice 3 : Data Warehouse ou Data Lake ?}
+
+\begin{enumerate}
+  \item \textbf{Data Lake}. Ce sont des données brutes et de formats différents (logs, images, IoT) et on ne sait pas encore à quoi elles vont servir. Le Data Lake accepte tout sans transformation préalable (ELT), on transformera plus tard si besoin.
+  \item \textbf{Data Warehouse}. Le chiffre d'affaires par région vient de données structurées (ventes) et c'est une analyse connue à l'avance. Les données sont nettoyées avant le chargement (ETL) et les requêtes sont optimisées pour ce type d'analyse.
+  \item \textbf{Data Lake}. Le modèle a besoin de données variées, potentiellement non structurées, et les data scientists préfèrent avoir accès aux données brutes pour les préparer eux-mêmes.
+  \item \textbf{Data Warehouse}. La direction a besoin d'indicateurs stables et fiables qui se calculent vite. Les données sont propres et organisées, et les décideurs font partie des utilisateurs cibles du Data Warehouse.
+\end{enumerate}
+
+\section*{Exercice 4 : Pourquoi l'un et pas l'autre ?}
+
+\textbf{1. Pourquoi un Data Lake n'est pas idéal pour le décisionnel}
+
+Dans un Data Lake les données sont stockées brutes, sans être nettoyées, donc leur qualité n'est pas garantie (problème de véracité). En plus, comme rien n'est préparé à l'avance, il faut transformer les données à chaque analyse et les performances des requêtes sont variables. Or pour décider, la direction a besoin de chiffres fiables, cohérents d'une fois sur l'autre et obtenus rapidement, ce que permet mieux un Data Warehouse.
+
+\textbf{2. Pourquoi un Data Warehouse est limitant pour l'exploration}
+
+Le Data Warehouse ne contient quasiment que des données structurées, et elles ont été transformées avant d'être chargées (ETL) pour répondre à des besoins définis à l'avance. Du coup on perd les données brutes et tout ce qui est non structuré (images, textes, logs). Si on veut explorer une nouvelle piste qui n'était pas prévue, les données nécessaires ne sont souvent pas là ou pas sous la bonne forme, et il faut refaire tout le processus ETL. Pour explorer librement, il vaut mieux un Data Lake.
+
+\end{document}

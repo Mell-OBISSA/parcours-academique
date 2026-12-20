@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameScope - prix et promotions</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>GameScope : prix et promotions des jeux vidéo</h1>
+  <p>Source : CheapShark (http://localhost:8001), offres de plusieurs boutiques en ligne. Prix en dollars. <span id="prix-date"></span></p>
+  <button id="actualiser">Actualiser les données</button>
+</header>
+
+<main>
+    <div class="bandeau cache" id="prix-bandeau"></div>
+
+    <div class="filtres">
+      <label>Boutique
+        <select id="prix-filtre-boutique"><option value="toutes">Toutes les boutiques</option></select>
+      </label>
+      <label><input type="checkbox" id="prix-filtre-promo"> Seulement les offres en promotion</label>
+      <label>Prix maximum
+        <select id="prix-filtre-max">
+          <option value="">Pas de maximum</option>
+          <option value="5">5 $</option>
+          <option value="10">10 $</option>
+          <option value="20">20 $</option>
+          <option value="40">40 $</option>
+        </select>
+      </label>
+      <p class="aide">Les filtres utilisent les offres déjà chargées, sans nouvel appel à l'API. Ils s'appliquent aux indicateurs, à l'histogramme et au tableau.</p>
+    </div>
+
+    <div class="etat" id="prix-etat-kpis"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="valeur" id="prix-kpi-boutiques">-</div><div class="libelle">boutiques actives analysées</div></div>
+      <div class="kpi"><div class="valeur" id="prix-kpi-reduction">-</div><div class="libelle" id="prix-kpi-reduction-detail">réduction moyenne</div></div>
+      <div class="kpi"><div class="valeur" id="prix-kpi-promo">-</div><div class="libelle">des offres sont en promotion</div></div>
+      <div class="kpi"><div class="valeur" id="prix-kpi-prix">-</div><div class="libelle">prix moyen d'une offre</div></div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q1. Boutiques qui proposent le plus d'offres</h2>
+        <p class="aide">Nombre d'offres estimé par CheapShark pour chaque boutique (à 60 offres près).</p>
+        <div class="etat" id="prix-etat-boutiques"></div>
+        <canvas id="prix-graph-boutiques"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q3. Jeux avec les plus fortes réductions</h2>
+        <p class="aide">Toutes boutiques confondues, une seule offre par jeu (la meilleure).</p>
+        <div class="etat" id="prix-etat-reductions"></div>
+        <canvas id="prix-graph-reductions"></canvas>
+      </div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q5. Prix moyen par boutique (en $)</h2>
+        <p class="aide">Moyenne sur les 60 offres récupérées pour chaque boutique (ses « meilleures affaires » selon CheapShark).</p>
+        <div class="etat" id="prix-etat-prix-boutiques"></div>
+        <canvas id="prix-graph-prix-boutiques"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q5. Réduction moyenne par boutique (en %)</h2>
+        <p class="aide">Mêmes offres et mêmes boutiques, dans le même ordre que le graphique de gauche.</p>
+        <div class="etat" id="prix-etat-reduc-boutiques"></div>
+        <canvas id="prix-graph-reduc-boutiques"></canvas>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Q4. Répartition des offres selon leur prix</h2>
+      <p class="aide">Nombre d'offres par tranche de prix (prix actuel, après réduction).</p>
+      <div class="etat" id="prix-etat-repartition"></div>
+      <canvas id="prix-graph-repartition"></canvas>
+    </div>
+
+    <div class="carte">
+      <h2>Détail des offres</h2>
+      <p><input type="text" id="prix-recherche" placeholder="Rechercher un jeu"></p>
+      <div class="etat" id="prix-etat-tableau"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Jeu</th><th>Boutique</th><th>Prix</th><th>Prix normal</th>
+            <th>Réduction</th><th>Metacritic</th><th>Avis Steam</th><th>Lien</th>
+          </tr>
+        </thead>
+        <tbody id="prix-tableau"></tbody>
+      </table>
+      <div class="pagination">
+        <button id="prix-page-prec">Précédent</button>
+        <span id="prix-page-info"></span>
+        <button id="prix-page-suiv">Suivant</button>
+      </div>
+    </div>
+</main>
+
+<!-- scripts classiques (pas de modules) pour que la page marche aussi en double-cliquant dessus -->
+<script src="js/api.js"></script>
+<script src="js/graphiques.js"></script>
+<script src="js/promotions.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

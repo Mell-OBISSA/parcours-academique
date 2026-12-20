@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GameScope - dashboard global</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header>
+  <h1>GameScope : dashboard global du marché du jeu vidéo</h1>
+  <p>Sources : SteamSpy (popularité) et CheapShark (prix et promotions), via http://localhost:8002.</p>
+  <button id="actualiser">Actualiser les données</button>
+</header>
+
+<main>
+  <div class="onglets">
+    <button data-onglet="popularite">Popularité des jeux (SteamSpy)</button>
+    <button data-onglet="promotions">Prix et promotions (CheapShark)</button>
+    <button data-onglet="suivi">Jeux à suivre (les deux sources)</button>
+  </div>
+
+  <!-- Onglet 1 : le dashboard de l'exercice 4, sans rien enlever -->
+  <section id="onglet-popularite">
+    <p class="aide">Source : SteamSpy. Données estimées à partir d'échantillons, moins fiables pour les jeux récents. <span id="pop-date"></span></p>
+    <div class="bandeau cache" id="pop-bandeau"></div>
+
+    <div class="filtres">
+      <label>Liste de jeux
+        <select id="pop-filtre-liste">
+          <option value="recents">Top 100 des 2 dernières semaines</option>
+          <option value="proprietaires">Top 100 en propriétaires</option>
+        </select>
+      </label>
+      <label>Nombre affiché (Q1, Q3)
+        <select id="pop-filtre-nombre">
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="25">25</option>
+        </select>
+      </label>
+      <label>Modèle
+        <select id="pop-filtre-modele">
+          <option value="tous">Tous</option>
+          <option value="gratuits">Gratuits</option>
+          <option value="payants">Payants</option>
+        </select>
+      </label>
+      <p class="aide">Les filtres utilisent les données déjà chargées, sans nouvel appel à l'API.</p>
+    </div>
+
+    <div class="etat" id="pop-etat-kpis"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="valeur" id="pop-kpi-joueurs">-</div><div class="libelle">joueurs connectés en même temps (pic d'hier, liste affichée)</div></div>
+      <div class="kpi"><div class="valeur" id="pop-kpi-plus-joue">-</div><div class="libelle" id="pop-kpi-plus-joue-detail">jeu le plus joué</div></div>
+      <div class="kpi"><div class="valeur" id="pop-kpi-avis">-</div><div class="libelle">d'avis positifs (sur l'ensemble des avis)</div></div>
+      <div class="kpi"><div class="valeur" id="pop-kpi-gratuits">-</div><div class="libelle">de jeux gratuits</div></div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q1. Jeux qui ont la plus grande communauté</h2>
+        <p class="aide">Propriétaires estimés (milieu de la fourchette donnée par SteamSpy), liste « top 100 en propriétaires ».</p>
+        <div class="etat" id="pop-etat-communaute"></div>
+        <canvas id="pop-graph-communaute"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q3. Jeux qui mobilisent le plus de joueurs</h2>
+        <p class="aide">Pic de joueurs connectés en même temps hier, liste « top 100 des 2 dernières semaines ».</p>
+        <div class="etat" id="pop-etat-mobilisation"></div>
+        <canvas id="pop-graph-mobilisation"></canvas>
+      </div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q4. Lien entre propriétaires et joueurs</h2>
+        <p class="aide">Un point par jeu, axes en échelle logarithmique. Les points forment des colonnes car SteamSpy donne les propriétaires par tranches.</p>
+        <div class="etat" id="pop-etat-lien"></div>
+        <canvas id="pop-graph-lien"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q2. Genres les plus représentés</h2>
+        <p class="aide">Nombre de jeux suivis par SteamSpy dans chaque genre. Un jeu peut être dans plusieurs genres.</p>
+        <div class="etat" id="pop-etat-genres"></div>
+        <canvas id="pop-graph-genres"></canvas>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Q5. Temps de jeu et appréciation</h2>
+      <p class="aide">Temps de jeu moyen (échelle logarithmique) et pourcentage d'avis positifs. Les jeux les plus intéressants sont en haut à droite.</p>
+      <div class="etat" id="pop-etat-temps"></div>
+      <canvas id="pop-graph-temps"></canvas>
+    </div>
+
+    <div class="carte">
+      <h2>Détail des jeux</h2>
+      <p>
+        <input type="text" id="pop-recherche" placeholder="Rechercher un jeu">
+        <select id="pop-tri">
+          <option value="joueurs">Trier par joueurs connectés</option>
+          <option value="proprietaires">Trier par propriétaires</option>
+          <option value="pct_positif">Trier par avis positifs</option>
+          <option value="temps_heures">Trier par temps de jeu</option>
+          <option value="prix">Trier par prix</option>
+          <option value="nom">Trier par nom</option>
+        </select>
+      </p>
+      <div class="etat" id="pop-etat-tableau"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Jeu</th><th>Éditeur</th><th>Propriétaires</th><th>Joueurs connectés</th>
+            <th>Avis positifs</th><th>Temps moyen</th><th>Prix</th><th>Promo</th>
+          </tr>
+        </thead>
+        <tbody id="pop-tableau"></tbody>
+      </table>
+      <div class="pagination">
+        <button id="pop-page-prec">Précédent</button>
+        <span id="pop-page-info"></span>
+        <button id="pop-page-suiv">Suivant</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Onglet 2 : le dashboard de l'exercice 8, sans rien enlever -->
+  <section id="onglet-promotions" class="cache">
+    <p class="aide">Source : CheapShark, offres de plusieurs boutiques en ligne. Prix en dollars. <span id="prix-date"></span></p>
+    <div class="bandeau cache" id="prix-bandeau"></div>
+
+    <div class="filtres">
+      <label>Boutique
+        <select id="prix-filtre-boutique"><option value="toutes">Toutes les boutiques</option></select>
+      </label>
+      <label><input type="checkbox" id="prix-filtre-promo"> Seulement les offres en promotion</label>
+      <label>Prix maximum
+        <select id="prix-filtre-max">
+          <option value="">Pas de maximum</option>
+          <option value="5">5 $</option>
+          <option value="10">10 $</option>
+          <option value="20">20 $</option>
+          <option value="40">40 $</option>
+        </select>
+      </label>
+      <p class="aide">Les filtres utilisent les offres déjà chargées, sans nouvel appel à l'API. Ils s'appliquent aux indicateurs, à l'histogramme et au tableau.</p>
+    </div>
+
+    <div class="etat" id="prix-etat-kpis"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="valeur" id="prix-kpi-boutiques">-</div><div class="libelle">boutiques actives analysées</div></div>
+      <div class="kpi"><div class="valeur" id="prix-kpi-reduction">-</div><div class="libelle" id="prix-kpi-reduction-detail">réduction moyenne</div></div>
+      <div class="kpi"><div class="valeur" id="prix-kpi-promo">-</div><div class="libelle">des offres sont en promotion</div></div>
+      <div class="kpi"><div class="valeur" id="prix-kpi-prix">-</div><div class="libelle">prix moyen d'une offre</div></div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q1. Boutiques qui proposent le plus d'offres</h2>
+        <p class="aide">Nombre d'offres estimé par CheapShark pour chaque boutique (à 60 offres près).</p>
+        <div class="etat" id="prix-etat-boutiques"></div>
+        <canvas id="prix-graph-boutiques"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q3. Jeux avec les plus fortes réductions</h2>
+        <p class="aide">Toutes boutiques confondues, une seule offre par jeu (la meilleure).</p>
+        <div class="etat" id="prix-etat-reductions"></div>
+        <canvas id="prix-graph-reductions"></canvas>
+      </div>
+    </div>
+
+    <div class="grille">
+      <div class="carte">
+        <h2>Q5. Prix moyen par boutique (en $)</h2>
+        <p class="aide">Moyenne sur les 60 offres récupérées pour chaque boutique (ses « meilleures affaires » selon CheapShark).</p>
+        <div class="etat" id="prix-etat-prix-boutiques"></div>
+        <canvas id="prix-graph-prix-boutiques"></canvas>
+      </div>
+      <div class="carte">
+        <h2>Q5. Réduction moyenne par boutique (en %)</h2>
+        <p class="aide">Mêmes offres et mêmes boutiques, dans le même ordre que le graphique de gauche.</p>
+        <div class="etat" id="prix-etat-reduc-boutiques"></div>
+        <canvas id="prix-graph-reduc-boutiques"></canvas>
+      </div>
+    </div>
+
+    <div class="carte">
+      <h2>Q4. Répartition des offres selon leur prix</h2>
+      <p class="aide">Nombre d'offres par tranche de prix (prix actuel, après réduction).</p>
+      <div class="etat" id="prix-etat-repartition"></div>
+      <canvas id="prix-graph-repartition"></canvas>
+    </div>
+
+    <div class="carte">
+      <h2>Détail des offres</h2>
+      <p><input type="text" id="prix-recherche" placeholder="Rechercher un jeu"></p>
+      <div class="etat" id="prix-etat-tableau"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Jeu</th><th>Boutique</th><th>Prix</th><th>Prix normal</th>
+            <th>Réduction</th><th>Metacritic</th><th>Avis Steam</th><th>Lien</th>
+          </tr>
+        </thead>
+        <tbody id="prix-tableau"></tbody>
+      </table>
+      <div class="pagination">
+        <button id="prix-page-prec">Précédent</button>
+        <span id="prix-page-info"></span>
+        <button id="prix-page-suiv">Suivant</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Onglet 3 : nouveau, un même jeu dans les deux sources -->
+  <section id="onglet-suivi" class="cache">
+    <p class="aide">Sources : SteamSpy et CheapShark. <span id="suivi-date"></span></p>
+    <div class="bandeau cache" id="suivi-bandeau"></div>
+
+    <div class="filtres">
+      <label>Liste SteamSpy
+        <select id="suivi-filtre-liste">
+          <option value="recents">Top 100 des 2 dernières semaines</option>
+          <option value="proprietaires">Top 100 en propriétaires</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="suivi-filtre-promo"> Seulement les jeux en promotion</label>
+      <label>Rechercher <input type="text" id="suivi-recherche" placeholder="Nom du jeu"></label>
+    </div>
+
+    <div class="etat" id="suivi-etat-kpis"></div>
+    <div class="kpis">
+      <div class="kpi"><div class="valeur" id="suivi-kpi-trouves">-</div><div class="libelle">jeux trouvés sur CheapShark</div></div>
+      <div class="kpi"><div class="valeur" id="suivi-kpi-promo">-</div><div class="libelle">jeux en promotion</div></div>
+      <div class="kpi"><div class="valeur" id="suivi-kpi-a-suivre">-</div><div class="libelle">jeux à suivre (populaires avec au moins 30 % de réduction)</div></div>
+      <div class="kpi"><div class="valeur" id="suivi-kpi-sans-offre">-</div><div class="libelle">jeux sans offre trouvée</div></div>
+    </div>
+
+    <div class="carte">
+      <h2>Jeux populaires actuellement en promotion</h2>
+      <p class="aide">Les 10 jeux avec le plus de joueurs connectés (SteamSpy) parmi ceux qui ont au moins 30 % de réduction (CheapShark).</p>
+      <div class="etat" id="suivi-etat-graph"></div>
+      <canvas id="suivi-graph"></canvas>
+    </div>
+
+    <div class="carte">
+      <h2>Un même jeu dans les deux sources</h2>
+      <p class="aide">Le lien entre les deux sources se fait avec l'identifiant Steam du jeu. Quand aucun lien n'est possible, le jeu reste dans le tableau avec le statut « pas d'offre trouvée ».</p>
+      <div class="etat" id="suivi-etat-tableau"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Jeu</th><th>Joueurs connectés</th><th>Propriétaires</th><th>Avis positifs</th>
+            <th>Meilleur prix</th><th>Prix normal</th><th>Réduction</th><th>Boutique</th><th>Nb boutiques</th><th>Statut</th>
+          </tr>
+        </thead>
+        <tbody id="suivi-tableau"></tbody>
+      </table>
+      <div class="pagination">
+        <button id="suivi-page-prec">Précédent</button>
+        <span id="suivi-page-info"></span>
+        <button id="suivi-page-suiv">Suivant</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- scripts classiques (pas de modules) pour que la page marche aussi en double-cliquant dessus -->
+<script src="js/api.js"></script>
+<script src="js/graphiques.js"></script>
+<script src="js/popularite.js"></script>
+<script src="js/promotions.js"></script>
+<script src="js/suivi.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

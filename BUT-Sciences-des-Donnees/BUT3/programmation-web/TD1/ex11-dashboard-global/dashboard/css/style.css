@@ -1,0 +1,62 @@
+/* Mise en forme commune aux dashboards du TD1 */
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  background: #f1f4f8;
+  color: #1f2937;
+}
+
+header {
+  background: #1e293b;
+  color: white;
+  padding: 15px 30px;
+}
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 5px 0 0; color: #cbd5e1; font-size: 13px; }
+header button { margin-top: 8px; }
+
+main { max-width: 1200px; margin: auto; padding: 15px 30px 40px; }
+
+h2 { font-size: 16px; margin: 0 0 5px; }
+
+.bandeau { background: #fff7d6; border: 1px solid #e0c060; padding: 10px; margin-bottom: 15px; }
+
+.filtres { background: white; padding: 10px; margin-bottom: 15px; border-radius: 6px; }
+.filtres label { margin-right: 15px; }
+
+.kpis { display: flex; gap: 15px; margin-bottom: 15px; flex-wrap: wrap; }
+.kpi { flex: 1; min-width: 160px; background: white; border-radius: 6px; padding: 12px; }
+.kpi .valeur { font-size: 24px; font-weight: bold; color: #2563eb; }
+.kpi .libelle { color: #6b7280; font-size: 13px; }
+
+.grille { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.carte { background: white; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+.aide { color: #6b7280; font-size: 12px; margin: 0 0 10px; }
+
+/* zone de message de chaque bloc (chargement, vide, erreur) */
+.etat { padding: 8px; margin-bottom: 8px; }
+.etat:empty { display: none; }
+.etat.chargement { color: #555; background: #f3f4f6; }
+.etat.vide { color: #555; background: #f3f4f6; }
+.etat.erreur { color: #991b1b; background: #fee2e2; }
+.etat button { margin-left: 10px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid #e5e7eb; }
+th { background: #f9fafb; }
+
+.pagination { margin-top: 10px; }
+
+input, select, button { padding: 5px 8px; font-size: 14px; }
+
+/* onglets du dashboard global */
+.onglets { margin-bottom: 15px; }
+.onglets button { padding: 8px 15px; }
+.onglets button.actif { background: #2563eb; color: white; border: 1px solid #2563eb; }
+.cache { display: none; }
+
+@media (max-width: 800px) {
+  .grille { grid-template-columns: 1fr; }
+}
