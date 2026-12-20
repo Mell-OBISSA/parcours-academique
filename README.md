@@ -4,7 +4,7 @@ Ce dépôt retrace mon parcours de formation en données, de la Licence professi
 
 Il contient deux parties :
 
-- **[Licence-Banque-Finance-Digitales/](Licence-Banque-Finance-Digitales/)** : ma formation en banque et finance (E.H.T, Brazzaville, 2020-2022).
+- **[Licence-Banque-Finance-Digitales/](Licence-Banque-Finance-Digitales/)** : ma formation en banque et finance (E.H.T, Brazzaville, 2020-2023).
 - **[BUT-Sciences-des-Donnees/](BUT-Sciences-des-Donnees/)** : mon BUT Sciences des Données (IUT Clermont Auvergne, site d'Aurillac, 2024-2027), avec le détail par année et le projet de pentest de BUT3 (`BUT3/PHR-SAE507/`).
 
 ## Ce que ce dépôt contient, et ce qu'il ne contient pas
